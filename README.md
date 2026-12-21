@@ -61,7 +61,7 @@ Open the **journal** to see your materials, goals and three rotating neighborhoo
   </tr>
 </table>
 
-On touchscreens use the lower-left stick, drag the scenery to turn, and tap the on-screen buttons. Moving also gets you up from a bench.
+On touchscreens use the lower-left stick, drag the scenery to turn, and tap the on-screen buttons. Moving also gets you up from a bench. Sound starts with your first tap and plays at your media volume, even when an iPhone is set to silent. Turn off **Sound effects** in Settings for a quiet ride.
 
 <p align="center"><img src="docs/screenshots/mobile.jpg" width="260" alt="The game on a phone in portrait, with a movement stick, bell and bike buttons"></p>
 
