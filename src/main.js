@@ -93,12 +93,22 @@ function decorate(){
   area.decorate(data.placed)
   if(!area.valid(state.x,state.z)){state.x=0;state.z=1.4}
 }
+// Step out from the front door and face along the street, angled away from the
+// facade, so the follow camera sits clear of the shop awnings instead of inside them.
+// Narrow lanes get a shorter step so the doorstep stays walkable.
+function doorstep(door,riding){
+  const a=door.id.a,dx=Math.sin(a),dz=Math.cos(a),yaw=a+pi/2-.45
+  let step=1.6
+  while(step>0&&!world.valid(door.x+dx*step,door.z+dz*step))step-=.2
+  step=Math.max(step,0)
+  return {x:door.x+dx*step,z:door.z+dz*step,angle:yaw+pi,yaw,riding}
+}
 function goHome(){
   stand()
   const door=addresses[data.level],home=homes[data.level]
   const riding=state.street?.riding??state.riding
   if(!rooms.has(home.name))rooms.set(home.name,apartment(data.level))
-  state.street={x:door.x,z:door.z,angle:door.id.a,yaw:data.level===0?Math.PI:0,riding}
+  state.street=doorstep(door,riding)
   Object.assign(state,{x:0,z:1.39,angle:-.58,yaw:0,riding:false,room:home.name,atHome:true,shop:null})
   transition(rooms.get(home.name))
   decorate()
