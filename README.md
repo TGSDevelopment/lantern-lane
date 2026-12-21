@@ -88,9 +88,19 @@ Approach a person or animal and select **Talk**. Ask about their story or a favo
   </tr>
 </table>
 
+### The Atelier and your wardrobe
+
+Visit **Atelier** next door to the borrowed studio, or choose **Shops** on the map or in your journal. Select **Try on clothes**. Pick a piece and turn your explorer with the arrows to see how it fits. Only **Buy & wear** spends coins or cloth.
+
+![A raccoon trying on headphones in the Atelier fitting room](docs/screenshots/atelier.jpg)
+
+At home, open the wardrobe beside the door or choose **Decorate → Open wardrobe**. The tabby, raccoon and rat share everything you collect. Each keeps a separate outfit, and changing is free. Press **H** to hide or show your chosen headphones.
+
+Finish **One last light** for Inès to earn her beret, become close friends with Fifi and Lou for a picnic bag and scarf, and score points on all four arcade cabinets for a jacket.
+
 ### Decorating and moving
 
-Visit a shop from the street or select **Shops** in the map or journal. Open **Décor shop** inside to see that shop’s two pieces. Some require materials as well as coins. Purchases are delivered and displayed automatically. Go home and select **Decorate** to store or swap pieces for free. Each of the eight spots fits one decoration. Your collection stays with you when you move.
+The seven other shops each offer two decorations. Open **Décor shop** inside to see them. Some require materials as well as coins. Purchases are delivered and displayed automatically. Go home and select **Decorate** to store or swap pieces for free. Each of the eight spots fits one decoration. Your collection stays with you when you move.
 
 After thanking Inès, open **Decorate** to move up to the harbor loft for 110 coins, 4 wood and 3 cloth. The star terrace costs another 240 coins, 8 wood and 6 cloth. Moves are permanent.
 
@@ -133,7 +143,7 @@ A Morris column stands on the Quai des Fleurs, a few steps from where you start.
 
 ### Saves
 
-Your browser automatically saves your wallet, task progress, payment, home, décor, high scores and character. Each visit starts back at your current home. Use the same browser profile and file path or web address to keep playing. Moving the HTML file, switching browsers, private browsing or clearing site data can separate or erase the save. Copying the game file alone does not transfer the save. There is no online account or cloud synchronization.
+Your browser automatically saves your wallet, task progress, payment, home, décor, high scores, character, clothes and outfits. Each visit starts back at your current home. Use the same browser profile and file path or web address to keep playing. Moving the HTML file, switching browsers, private browsing or clearing site data can separate or erase the save. Copying the game file alone does not transfer the save. There is no online account or cloud synchronization.
 
 ## Development
 

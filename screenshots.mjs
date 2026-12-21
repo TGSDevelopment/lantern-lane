@@ -95,6 +95,16 @@ try{
   await page.setViewportSize({width:390,height:844})
   await travel(0);await quiet();await settle()
   await snap('mobile')
+  if(!only.length||only.includes('atelier')){
+    await page.setViewportSize({width:1040,height:700})
+    await key('j');await click('[data-action=stores]');await click('[data-value="10"]')
+    await settle();await click('#furnish')
+    for(const [slot,id] of [['coat','sailor'],['scarf','sunset'],['glasses','ink']]){
+      await click('[data-slot='+slot+']');await click('[data-try='+id+']');await click('[data-wear]')
+    }
+    await click('[data-slot=phones]');await click('[data-try=stars]')
+    await page.mouse.move(0,0);await settle();await snap('atelier')
+  }
 }finally{
   await browser.close();await server.close()
 }
