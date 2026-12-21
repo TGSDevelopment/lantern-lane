@@ -14,7 +14,7 @@ export function voiceFor(name,kind){
 
 export function soundscape(audio){
   let ctx,out,noise,fx,amb,wind,water,roll,talk=[]
-  let gust=0,breeze=.5,birdIn=3,clicks=0,foot=0
+  let calm=4+Math.random()*8,gust=0,gustLength=0,breeze=0,birdIn=3,clicks=0,foot=0
   function ready(){
     const c=audio.context()
     if(!c||c.ctx.state!=='running')return false
@@ -133,13 +133,18 @@ export function soundscape(audio){
     const outside=!s.room,away=document.hidden
     ease(amb.gain,s.ambience&&!away?1:0,.4)
     ease(fx.gain,s.effects&&!away?1:0,.08)
-    // Wind drifts between calm and breezy, rushes past when you ride fast and is
-    // only a murmur indoors.
-    gust-=dt
-    if(gust<=0){gust=2.5+Math.random()*5;breeze=.2+Math.random()*.8}
-    const rush=s.active&&s.riding?s.speed:0
-    ease(wind.level.gain,outside?.035+breeze*.07+rush*.01:.006,1.1)
-    ease(wind.filter.frequency,outside?280+breeze*480+rush*70:170,1.1)
+    // An inconsistent breeze: long, irregular calms broken now and then by a soft
+    // gust that swells and fades. Riding only brightens a gust a little.
+    if(gust>0){
+      gust-=dt
+      if(gust<=0)calm=7+Math.random()*16
+    }else if((calm-=dt)<=0){
+      gustLength=gust=2.5+Math.random()*4.5;breeze=.25+Math.random()*.75
+    }
+    const swell=gust>0?breeze*Math.sin(Math.PI*(1-gust/gustLength))**2:0
+    const rush=s.active&&s.riding?s.speed/6.35:0
+    ease(wind.level.gain,outside?.003+swell*(.026+rush*.008):.0015,.5)
+    ease(wind.filter.frequency,outside?230+swell*(380+rush*120):160,.5)
     // Water laps against the banks, loudest beside and on the bridges.
     const bank=Math.max(0,river[0]-s.x,s.x-river[1])
     const near=outside?Math.max(0,1-bank/9):0

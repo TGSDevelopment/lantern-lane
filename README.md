@@ -67,7 +67,7 @@ On touchscreens use the lower-left stick, drag the scenery to turn, and tap the 
 
 ### Sound
 
-Everything you hear is synthesized in code. Footsteps tap on the cobbles and knock on wooden floors indoors. The bike hums over the stones, its freewheel ticks while you coast, and the kickstand clanks as you hop on or off. Wind drifts through the streets and rushes past when you ride fast. Water laps along the river and under the bridges, and birds chirp now and then. Every neighbor mumbles in a voice of their own, set by their species and name, and each pickup has its own sound.
+Everything you hear is synthesized in code. Footsteps tap on the cobbles and knock on wooden floors indoors. The bike hums over the stones, its freewheel ticks while you coast, and the kickstand clanks as you hop on or off. A soft, inconsistent breeze drifts through the streets now and then. Water laps along the river and under the bridges, and birds chirp now and then. Every neighbor mumbles in a voice of their own, set by their species and name, and each pickup has its own sound.
 
 Settings has two switches: **Sound effects** for footsteps, the bike, voices and pickups, and **Nature sounds** for wind, birds and the river. Music has its own play button and volume.
 
