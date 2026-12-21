@@ -114,7 +114,9 @@ export function apartment(level){
     Math.sin(i*69)*(X-.5),.72+(i*1.321)%3.72,Math.cos(i*52)*(Z-.5),.161
   ]),'#ffce73',.21)
   const front=Z-.59
+  const wardrobeX=level?-2:2.42
   const activities=[
+    {kind:'wardrobe',x:wardrobeX,z:Z-.81,action:'Open wardrobe',range:1.66},
     {kind:'exit',x:0,z:front,action:'Go outside',range:1.14},
     {kind:'decorate',x:X-1.861,z:-Z+1.32,action:'Decorate home',range:1.94},
     {kind:'journal',x:-X+1.763,z:-Z+2.694,action:'Open journal',range:1.72}
@@ -132,6 +134,17 @@ export function apartment(level){
     box(side,trim,0,.571,0,W,1.14,.138)
     for(const y of [.103,1.15,4.312])box(side,oak,0,y,.068,W,.101,.164)
     if(i===2){
+      // Hang the wardrobe on the cutaway wall so it never hides the explorer.
+      const armoire=group(side,-wardrobeX,0,.41)
+      box(armoire,walnut,0,1.25,0,1.58,2.5,.68)
+      for(const s of [-1,1]){
+        box(armoire,oak,s*.377,1.25,.35,.734,2.32,.068)
+        box(armoire,trim,s*.377,1.42,.393,.605,1.77,.034)
+        oval(armoire,gold,s*.127,1.16,.446,.064)
+      }
+      box(armoire,oak,0,2.52,0,1.71,.135,.804)
+      sign(armoire,'Wardrobe',0,2.072,.421,1.24,.366,trim)
+      solid.push({x:wardrobeX,z:Z-.41,w:1.58,d:.82})
       box(side,oak,0,1.468,.094,1.96,2.94,.199)
       sign(side,'SORTIE',0,1.92,.2,1.289,.398,trim)
       oval(side,gold,.74,1.16,.225,.081)

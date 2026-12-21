@@ -1,5 +1,7 @@
 ﻿// A first favor with a personal reason, then two more requests from closer friends.
 const favors={
+  Sylvie:['A ribbon for tomorrow','collect','Will you look for a few bundles while I hem this coat? I’d love to see what colors you find.','Oh, that shade will be lovely with brass buttons. Keep the bundles for your next outfit!','gift','record'],
+  Bobine:['A pocket poem','poem','I want a verse to tuck in my new pocket. Could you read one at Les Bouquins?','A poem fits perfectly. There’s even room for a biscuit.','pastry','bench'],
   Inès:['One last light','lantern','I left a space in my sketch of the bridge. Would you light a lantern for me to draw?','There! You gave the river its very own star.','talk','wish'],
   Fifi:['Breakfast for two','pastry','I ate both rolls again. Taste the next batch for me before I buy another pair?','You’ve saved breakfast. This time I’ll take the short way home.','fruit','cocoa'],
   Lou:['Three little notes','bell','I wrote a tune for your bicycle. Could you try the first three notes?','Ding, ding, ding! Now I know how to finish the chorus.','record','talk'],

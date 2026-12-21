@@ -2,6 +2,7 @@
 import {pi,rand,pick,group,box,cyl,glow,oval,leaf,rod,floor,shadow,bake,occluder} from './art.js'
 import {tower,cobbles,tree,flowers,lamp,bench,facade,bistro,board,morris} from './scenery.js'
 import {posterTexture} from './roadmap.js'
+import {atelier} from './outfits.js'
 import {animal} from './actors.js'
 import {human} from './people.js'
 import {eveningLight} from './reflections.js'
@@ -107,23 +108,24 @@ export function buildWorld(scene){
   }
   for(const z of [9,19,-25,40])seat(-5.58,z,pi/2)
   // Street fronts face the river. The other rows face their nearest square.
-  function row(x,z,a,count,start,detail=false){
+  function row(x,z,a,count,start,detail=false,lastShop){
     for(let i=0;i<count;i++){
-      const X=x+Math.cos(a)*8*i,Z=z-Math.sin(a)*8*i,id=start>=6?start:(start+i)%6
+      const X=x+Math.cos(a)*8*i,Z=z-Math.sin(a)*8*i
+      const id=i===count-1&&lastShop!=null?lastShop:start>=6?start:(start+i)%6
       const root=group(land)
       for(const j of [-2.32,0,2.32])lighting.record(X+j*Math.cos(a),Z-j*Math.sin(a),2.5,'0,255,0')
       const name=facade(root,X,Z,a,id,2+(i+start)%3,detail)
       block(X-Math.sin(a)*3.94,Z-Math.cos(a)*3.94,7.93,7.93,true)
       const center=blocks.at(-1)
       obstructions.push(occluder(root,center.x,center.z,4.2))
-      spot(X+Math.sin(a)*1.02,Z+Math.cos(a)*1.02,'Enter '+name,id>=7?'residence':'shop',{id,name,a},2.75)
+      spot(X+Math.sin(a)*1.02,Z+Math.cos(a)*1.02,'Enter '+name,id>=7&&id<=9?'residence':'shop',{id,name,a},2.75)
       if(detail){
         const sx=X+3.5*Math.cos(a)+Math.sin(a),sz=Z-3.5*Math.sin(a)+Math.cos(a)
         bed(sx,sz,1.11,a)
       }
     }
   }
-  row(7,3,-pi/2,3,5,true);row(7,-32,-pi/2,3,1,true)
+  row(7,3,-pi/2,3,5,true);row(7,-32,-pi/2,3,1,true,atelier)
   row(7,40,-pi/2,2,3)
   row(19.5,-16,0,3,3,true);row(20,3,pi,1,2)
   row(44,-29,-pi/2,5,4)
@@ -239,7 +241,7 @@ export function buildWorld(scene){
   npc('Blanche','bunny',-52,-34,-28,-34,.4,'In the lilac garden I like to close my eyes and count the birds.')
   npc('Marcel','bear',18,-9,42,-9,.31,'I left my lucky coin in the fountain. It’s everyone’s lucky coin now.')
   npc('Coco','fox',17,28,42,28,.58,'The market peaches taste like a whole summer in one bite.')
-  npc('Sol','tabby',-45,32,17,32,.43,'The pink headphones? Excellent taste. I play the piano on the late station.')
+  npc('Sol','tabby',-45,32,17,32,.43,'I play the piano on the late station. Listen for the little waltz just before midnight.')
   npc('Émile','rat',39,-11,39,16,.55,'There’s a little record shop on the quay. Have you heard their new tunes?')
   npc('Inès',0,-1.95,3,-1.95,26,.112,'Hold that pose! I’m drawing everyone who passes the café today.')
   npc('Jules',1,1.85,35,1.85,18,.34,'I’m off to deliver bread to the arcade. Warm rolls keep the night shift going.')

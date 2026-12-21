@@ -1,5 +1,6 @@
 ﻿import {catalog,homes,thankYou} from './progress.js'
 import {shops} from './scenery.js'
+import {atelier} from './outfits.js'
 const button=(action,label,value='',disabled=false,style='primary')=>
   `<button class="${style}" data-action="${action}" data-value="${value}" ${disabled?'disabled':''}>${label}</button>`
 const cost=o=>[['coins','coins'],['wood','wood'],['cloth','cloth']].filter(([k])=>o[k]).map(([key,label])=>o[key]+' '+label).join(' · ')
@@ -31,13 +32,15 @@ export function pages(section,life,state,note=''){
     ${life.tasks().map(({label,done,target,reward})=>`<div class="errand"><span>${label}<small>${done.length} / ${target}</small></span><b>+${reward} ★</b></div>`).join('')}
     <p class="fine">Rewards arrive automatically. A new task takes its place.</p>
     <div class="quick">${button('apartment','Go home')}${button('travel','Arcade',6)}${button('stores','Shops')}</div>${footer}`
-  if(section==='stores')return `<h2>Shop for home</h2>${top}<p>Pick a shop to visit. Open Décor inside to buy a piece.</p>
+  if(section==='stores')return `<h2>Paris shops</h2>${top}<p>Try on clothes at the Atelier or find décor for your home.</p>
+    ${button('visitStore','<span>Atelier<small>Clothes, bags & headphones</small></span> ›',atelier,false,'storeRow')}
     ${shops.slice(0,7).map(([name],i)=>button('visitStore','<span>'+name+'<small>'+catalog.filter(item=>item.shop===i).map(item=>item.name).join(' · ')+'</small></span> ›',i,false,'storeRow')).join('')}${footer}`
   if(section==='confirm')return `<h2>Move to ${next.name}?</h2>${top}<p>${next.description}</p><p>Your decorations will come with you. Your old place will go back to its owner.</p>
     ${button('move','Move for '+cost(next),'',!life.afford(next))}${button('decor','Stay here','','','secondary')}`
   const buying=section==='shop'
   const goods=catalog.filter(o=>buying?o.shop===state.shop:d.owned.includes(o.id))
   return `<h2>${buying?shops[state.shop][0]+' · Décor':homes[d.level].name}</h2>${top}
+    ${state.atHome?button('wardrobe','Open wardrobe','','','pieceBtn'):''}
     <p>${buying?'Purchases go straight into your home. Choose one piece per spot.':'Choose which pieces to display. Changing your mind is free.'}</p>
     ${goods.map(o=>{
       const owned=d.owned.includes(o.id),placed=d.placed[o.slot]===o.id

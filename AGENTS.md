@@ -40,7 +40,7 @@ After editing the roadmap, run `npm test`. It opens the column in the game and c
 | `npm run build:pages` | The GitHub Pages build, with relative asset paths. CI runs it. |
 | `npm test` | Browser smoke test: movement, map, shops, conversations, the arcade, the roadmap column and the standalone file |
 | `node test-life.mjs` | Economy, arcade payouts, decorating, moving and saves |
-| `node test-story.mjs` | Story scenes, favors and Bubble Pop. It has a known failure, listed under Behind the scenes. |
+| `node test-story.mjs` | Story scenes, favors and Bubble Pop |
 | `npm run screenshots` | Recapture the README images in `docs/screenshots/`. Add names, such as `npm run screenshots roadmap hero`, to capture only those. |
 
 The tests need Chromium for Playwright: run `npx playwright install chromium` once.
@@ -71,6 +71,7 @@ The tests need Chromium for Playwright: run `npx playwright install chromium` on
 - `src/roadmap.js` reads `ROADMAP.md` and draws the column's poster and the roadmap panel.
 - `src/audio.js` holds the radio and pickup sounds. `src/sounds.js` holds the soundscape: footsteps, the bike, wind, the river, birds and voices.
 - `src/progress.js` holds the economy, catalog and saves. Saves live in the browser's localStorage, so keep old saves loading when you add fields.
+- `src/outfits.js` holds clothing, gifts and outfit changes. `src/clothes.js` builds the models and `src/fitting.js` runs the fitting room and wardrobe.
 - `src/interiors.js`, `src/apartment.js` and `src/arcade.js` hold the shops, homes and arcade cabinets.
 
 ## Local setup notes

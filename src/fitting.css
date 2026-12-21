@@ -1,0 +1,31 @@
+.book.fitting{width:min(570px,95vw)}
+.fitting #content{padding:23px 21px 18px}
+.fitting h2{margin:0}
+.thread{font-size:.92rem;color:#975065;margin:4px auto 13px}
+.racks{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f6d6bd;padding:5px;border-radius:20px}
+.racks button{border-radius:20px;font-size:.94rem;min-height:38px}
+.racks button[aria-pressed=true]{background:#73415f;color:#fff5de}
+.fittingBody{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px;margin-top:14px}
+.mirror{background:radial-gradient(ellipse at center,#ffedc9,#f9c7bb 54%,#dea5b8);border:3px solid #fff9e5;border-radius:130px 130px 20px 20px;box-shadow:0 0 0 1px #d99584;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:3px 5px 6px}
+.model,.model canvas{width:100%}
+.mirror button{font:32px/1 Fraunces;background:#fff5df;width:38px;height:38px;border-radius:50%}
+.rail{display:grid;gap:6px}
+.rail button{display:flex;gap:10px;justify-content:flex-start;text-align:left;padding:9px 11px;background:#fff8eb;border:2px solid transparent;border-radius:16px;line-height:1.22}
+.rail [aria-pressed=true]{border-color:#cf5778;background:#ffdfd5}
+.rail i{width:27px;height:27px;flex:none;border:2px dashed #fff9e491;outline:1px solid #50354b38;border-radius:50%}
+.rail small{display:block;color:#944959;margin-top:3px}
+.checkout .primary{margin:14px 0 11px;width:100%;font-size:.98rem}
+.fitting .pieceBtn{background:none;color:#814462;text-decoration:underline;text-underline-offset:3px}
+#present:not(:empty){margin:8px 0;color:#a0415f}
+@media(max-width:520px){
+  .fitting #content{padding:20px 12px 10px}
+  .fittingBody{grid-template-columns:1fr;gap:10px;margin-top:10px}
+  .mirror{width:min(53vw,26dvh);margin:auto;font-size:.82rem}
+  .mirror button{width:32px;height:32px}
+  .rail{grid-template-columns:1fr 1fr;gap:5px}
+  .rail button{padding:7px 5px;gap:5px;font-size:.86rem}
+  .rail i{width:16px;height:16px}
+  .racks button{font-size:.82rem;min-height:34px}
+  .thread{font-size:.84rem;margin-bottom:8px}
+  .checkout .primary{margin:9px 0 4px;font-size:.87rem}
+}

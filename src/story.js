@@ -24,7 +24,7 @@ export const chapters={
 
 // Stage the memories on the middle bridge. These actors and props never
 // change the positions or animation state of the playable characters.
-export function director({scene,world,party,finds,camera,sky,particles,state,chime}){
+export function director({scene,world,party,finds,camera,sky,particles,state,chime,outfits}){
   const x=-14.7,z=-5.6
   const stage=group(scene,x,.086,z),cast={}
   stage.visible=false
@@ -67,7 +67,8 @@ export function director({scene,world,party,finds,camera,sky,particles,state,chi
     party.visible=false;finds.hide()
     for(const n of world.walkers)n.root.visible=false
     if(hero)hero.root.visible=false
-    hero=cast[state.kind]??=animal(stage,state.kind,true)
+    hero=cast[state.kind]??=animal(stage,state.kind,'portrait')
+    hero.dress(outfits[state.kind])
     hero.root.visible=true
     stage.visible=true;bars.hidden=false;hud.classList.add('watching')
     bars.innerHTML=`<header><b></b><button class="pause">Pause</button><button class="skip">Skip</button></header>

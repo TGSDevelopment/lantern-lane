@@ -6,6 +6,11 @@ Agents and contributors: follow the roadmap rules in [AGENTS.md](AGENTS.md). The
 
 ## Recently added
 
+- 2026-12-21 · Try on hats, scarves, coats, glasses and bags at the Atelier next door to the studio. Say bonjour to Sylvie and Bobine!
+- 2026-12-21 · Open the wardrobe by your front door to change for free. Each explorer remembers their own outfit.
+- 2026-12-21 · Listen to Paris radio in cat ears, retro wood or starry headphones.
+- 2026-12-21 · Find a beret from Inès, a picnic bag from Fifi, a scarf from Lou and a jacket from the arcade.
+- 2026-12-21 · Neighbors have a kind word for your new look.
 - 2026-12-21 · A roadmap column on the Quai des Fleurs. Walk up to it to see what’s new and what’s coming.
 - 2026-12-21 · The wind is now a soft breeze that comes and goes.
 - 2026-12-21 · The city has sounds: footsteps, the bike’s hum and freewheel, the kickstand, birdsong and the river.
@@ -19,12 +24,12 @@ Agents and contributors: follow the roadmap rules in [AGENTS.md](AGENTS.md). The
 
 Give your coins and cloth something to look forward to after the star terrace.
 
-- [ ] **Atelier**, a tailor on the quay selling hats, scarves, coats, glasses and bags for coins and cloth
-- [ ] A wardrobe at home where you swap outfits for free, saved for each explorer
-- [ ] New headphone styles, like cat ears, retro wood and a starry pair
-- [ ] Special pieces you can’t buy: an arcade jacket, gifts from close friends and a hat from Inès
+- [x] **Atelier**, a tailor on the quay selling hats, scarves, coats, glasses and bags for coins and cloth
+- [x] A wardrobe at home where you swap outfits for free, saved for each explorer
+- [x] New headphone styles, like cat ears, retro wood and a starry pair
+- [x] Special pieces you can’t buy: an arcade jacket, gifts from close friends and a hat from Inès
 - [ ] A bike shop with paint colors, baskets, streamers and new bell sounds
-- [ ] Neighbors notice and compliment your new look
+- [x] Neighbors notice and compliment your new look
 - [ ] Back up your save with a code and bring it to another device
 - [ ] Add Lantern Lane to your phone’s home screen and play offline
 
@@ -63,4 +68,4 @@ Things to find, keep and celebrate.
 Work for the people building the game. The game does not show this section.
 
 - [x] Show the roadmap in the game
-- [ ] Fix the Bubble Pop payout check in the story test (`test-story.mjs` expects 10200 points)
+- [x] Fix the Bubble Pop payout check in the story test (`test-story.mjs` now checks each board and its payout)

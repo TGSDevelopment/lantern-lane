@@ -2,6 +2,8 @@
 import {bake,box,cyl,floor,glow,group,oval,paint,pi,plane,pool,rod,shadow,sign} from './art.js'
 import {bistro,flowers,shops} from './scenery.js'
 import {animal} from './actors.js'
+import {atelier,piece} from './outfits.js'
+import {hat} from './clothes.js'
 import {human} from './people.js'
 import {crown,charm,ivy} from './ornaments.js'
 import {motes} from './sparkles.js'
@@ -34,6 +36,9 @@ const browse=[
   ['Listen to records'],['Visit the prize counter','A tiny plush fox sits beside a row of shiny star badges.']
 ]
 import {games as cabinetNames} from './progress.js'
+keepers[atelier]=['Sylvie','Bienvenue! Try anything on. I keep a little room in every hat for ears.','What happens to the scraps?','I sew them into secret pockets. Everyone needs a place to hide a tiny treasure.']
+visitors[atelier]=['Bobine','fox','Sylvie made me a coat with seven pockets!','What goes in the seventh?','A spare button. I’m still deciding about the other six.']
+browse[atelier]=['Try on clothes']
 export function windowPane(g,x){
   const tex=paint(288,320,(c,w,h)=>{
     const grad=c.createLinearGradient(0,0,0,h)
@@ -94,7 +99,7 @@ export function rug(id,trim){
       c.rotate(pi/8)
     }
     for(const r of [104,180,188]){c.beginPath();c.arc(0,0,r,0,2*pi);c.stroke()}
-    c.font='110px Georgia';c.fillText(['☕','☀','☾','❀','♥','♫','★'][id],0,4)
+    c.font='110px Georgia';c.fillText(id===atelier?'✂':['☕','☀','☾','❀','♥','♫','★'][id],0,4)
     for(let j=0;j<4;j++){
       c.font='71px Georgia';c.fillText('✧',(j%2?1:-1)*256,(j<2?-1:1)*126)
     }
@@ -103,7 +108,15 @@ export function rug(id,trim){
 }
 function merchandise(g,id,x,y,z,i){
   const color=colors[i%colors.length]
-  if(id===0&&i%3===0){
+  if(id===atelier){
+    if(i%2){
+      for(const h of [.035,.368])cyl(g,honey,x,y+h,z,.172,.066)
+      for(let j=0;j<6;j++)cyl(g,color,x,y+.084+j*.046,z,.144,.044)
+    }else{
+      for(let j=0;j<3;j++)box(g,colors[(i+j)%6],x,y+.06+j*.118,z,.435,.11,.369)
+      box(g,milk,x,y+.18,z,.05,.367,.375)
+    }
+  }else if(id===0&&i%3===0){
     oval(g,color,x,y+.181,z,.185,.18,.166)
     cyl(g,milk,x,y+.345,z,.118,.038)
     oval(g,gold,x,y+.394,z,.041)
@@ -274,7 +287,12 @@ export function buildShop(id){
       const table=group(g,x,0,z,s*.25)
       box(table,wood,0,.44,0,1.464,.878,1.473)
       box(table,honey,0,.932,0,1.597,.116,1.597)
-      for(let i=0;i<6;i++)merchandise(table,id,(i%3-1)*.48,1.002,Math.floor(i/3)*.54-.27,i)
+      if(id===atelier){
+        cyl(table,gold,0,1.37,0,.047,.74)
+        cyl(table,walnut,0,1.04,0,.36,.083)
+        oval(table,milk,0,1.865,0,.524,.47,.47)
+        hat(group(table,0,1.865,0),piece(s<0?'berry':'pom'))
+      }else for(let i=0;i<6;i++)merchandise(table,id,(i%3-1)*.48,1.002,Math.floor(i/3)*.54-.27,i)
       shadow(g,x,z,2.978);block(x,z,1.773,1.773)
     }
     spot(x,z,browse[id][0],'browse',2.06)

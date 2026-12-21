@@ -10,6 +10,8 @@ import {runArcade} from './arcade.js'
 import {thankYou} from './progress.js'
 import './life.css'
 import {roadmapPage} from './roadmap.js'
+import {atelier,piece} from './outfits.js'
+import {fittingRoom} from './fitting.js'
 import {meter,favor,objectives} from './quests.js'
 
 const paths={
@@ -66,7 +68,7 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
     $('objective').textContent=goal(d)
     const active=Object.keys(d.friends).map(life.quest).filter(q=>q.active)
     $('objectives').textContent='✦ Objectives'+(active.length?' · '+active.length:'')+(active.some(q=>q.ready)?' ✓':'')
-    $('furnish').textContent=state.atHome?'⌂  Decorate':state.room?'✦  Décor shop':'⌂  Home'
+    $('furnish').textContent=state.atHome?'⌂  Decorate':state.shop===atelier?'✦  Try on clothes':state.room?'✦  Décor shop':'⌂  Home'
   }
   function earned(text,bonus){
     inventory()
@@ -121,13 +123,14 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
     dialog.close();current='';state.paused=false;state.talking=false;dialog.className=''
     inventory()
   }
-  function chat(person){
+  function chat(person,locked){
     state.paused=true;state.talking=true;current='chat'
     $('message').hidden=true
     dialog.classList.add('chat')
     const f=d.friends[person.name]
     $('content').innerHTML=`<div class="chatHeading"><h2>${person.name}</h2><div id="friendship">${meter(f)}</div></div>
       <p id="line" aria-live="polite">${person.greeting}</p>
+      <div id="present" role="status"></div>
       <div id="favor" aria-live="polite">${favor(life,person.name)}</div>
       <div class="replies">
         <button data-say="answer">${person.question}</button>
@@ -138,6 +141,8 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
       </div>`
     function say(text){$('line').textContent=text;speak(person,text)}
     function refresh(){
+      const gift=locked.find(life.owns)
+      if(gift)$('present').textContent='♡ '+gift.name+' is waiting in your wardrobe!'
       $('friendship').innerHTML=meter(f)
       $('favor').innerHTML=favor(life,person.name)
       inventory()
@@ -171,6 +176,7 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
         refresh()
       }
     }
+    refresh()
     dialog.showModal()
     speak(person,person.greeting)
   }
@@ -191,7 +197,7 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
     if(which==='character')body=`<h2>Choose your explorer</h2><div class="picks">${Object.keys(species).map(k=>`<button data-action="choose" data-value="${k}" class="${state.kind===k?'chosen':''}">${portrait(k)}${species[k]}</button>`).join('')}</div>`
     if(which==='radio')body=`<h2>Paris radio</h2><div class="options">${stations.map((s,i)=>`<button data-action="tune" data-value="${i}" class="${audio.index===i&&audio.playing?'chosen':''}"><i style="background:${s.color}">♫</i><span>${s.name}<small>${s.style}</small></span>${icon(i===audio.index&&audio.playing?'pause':'play')}</button>`).join('')}</div>
     <label>Music volume <input id="volume" type="range" min="0" max="1" step=".01" value="${audio.volume}"></label>
-    <button class="check" data-action="phones">${icon('phones')} Pink headphones<i>${state.phones?icon('tick'):''}</i></button>`
+    <button class="check" data-action="phones">${icon('phones')} ${piece(d.outfits[state.kind]?.phones)?.name||'Pink'} headphones<i>${state.phones?icon('tick'):''}</i></button>`
     if(which==='map')body=`<h2>Explore Paris</h2><p>Choose a stop to travel there.</p><div class="bigmap"><canvas id="town" width="720" height="720"></canvas>${places.map(([name,x,z],i)=>`<button data-action="travel" data-value="${i}" style="left:${50+(x+1)*100/124}%;top:${50+(z+5)*100/124}%">${name}</button>`).join('')}</div>`
     if(which==='settings')body=`<h2>Lantern Lane</h2><p>A little piece of Paris, just for you.</p>
       <div class="guide"><span>Move</span><b>WASD · Arrows</b><span>Look around</span><b>Drag · Q and F</b><span>Interact</span><b>E</b><span>Journal · Objectives</span><b>J · O</b><span>Bike · Bell</span><b>B · Space</b><span>Character · Map</span><b>C · M</b><span>Radio · Headphones</span><b>R · H</b></div>
@@ -201,6 +207,10 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
       <button class="primary" data-action="home">Return to the quay</button>`
     if(which==='map')body+='<div class="quick"><button class="primary" data-action="apartment">Go home</button><button class="primary" data-action="stores">Shops</button></div>'
     $('content').innerHTML=body
+    if(which==='wardrobe'){
+      dialog.className='book fitting'
+      fittingRoom($('content'),life,state,act,species[state.kind])
+    }
     if(which==='arcade'){
       dialog.className='arcade'
       cleanup=runArcade($('content'),value,life,()=>{inventory();if(state.effects)audio.chime()})
@@ -225,7 +235,7 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
   const stick=$('stick')
   $('journal').onclick=()=>act('journal')
   $('objectives').onclick=()=>act('objectives')
-  $('furnish').onclick=()=>act(state.atHome?'decor':state.room?'shop':'apartment')
+  $('furnish').onclick=()=>act(state.atHome?'decor':state.shop===atelier?'wardrobe':state.room?'shop':'apartment')
   function steer(e){
     const b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
     const d=Math.max(32,Math.hypot(x,y))

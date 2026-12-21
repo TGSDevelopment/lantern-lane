@@ -1,5 +1,6 @@
 ﻿import {games} from './progress.js'
 import {bubbles} from './bubbles.js'
+import {piece} from './outfits.js'
 const guide=[
   'Tap or press Space to jump for stars. You have 20 seconds.',
   'Pick up the star and bring it to the flag. Make three deliveries in as few moves as possible. Tap a neighboring street or use the arrow keys.',
@@ -29,12 +30,14 @@ export function runArcade(host,i,life,reward){
     function end(points){
       if(signal.aborted)return
       controller.abort()
+      const jacket=piece('varsity'),owned=life.owns(jacket)
       const {coins,bonus,record}=life.finish(i,points)
       reward()
       view(`<div class="finish"><div>✦</div><h2>${record?'New best!':'Round complete'}</h2>
         <p>${points} points · Best ${life.data.best[i]}</p>
         <strong>${coins?'+'+coins+' coins':i===3?'1,000 points earns 2 coins':'Catch a star to earn coins'}</strong>
         ${bonus?'<p>Task bonus · +'+bonus+' coins</p>':''}
+        ${!owned&&life.owns(jacket)?'<p>★ Your arcade jacket is waiting in the wardrobe!</p>':''}
         <p>Wallet · ${life.data.coins} coins</p></div>${rankings(life.data.scores[i])}
         <button class="primary startRound">Play again</button> <button class="secondary" data-action="bye">Leave</button>`)
       host.querySelector('.startRound').onclick=start

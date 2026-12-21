@@ -63,6 +63,7 @@ try{
   await frame();await key('e')
   await key('o');await action('findFriend');await click('[data-favor=complete]')
   assert.equal((await data()).friends.Inès.points,5)
+  assert.match(await page.locator('#present').innerText(),/Inès’s beret/)
   assert.equal((await data()).coins,12)
   await action('scene');await click('.pause');await click('.next');await click('.next')
   await frame();await snap('light');await click('.skip')
@@ -79,20 +80,24 @@ try{
   // A board of one color guarantees each test shot clears the ceiling.
   await page.evaluate(()=>{window.rand=Math.random;Math.random=()=>.1})
   await click('.startRound')
-  for(let j=0;j<2;j++){
+  // 42 bubbles on the opening board, then 34 per refill. Each shot
+  // counts too, and clearing a board adds 1,000 points.
+  for(const [score,coins] of [[5300,10],[9800,10],[14300,20]]){
     await page.locator('.bubbles canvas').click()
     await page.waitForSelector('.bank:enabled')
+    assert.equal(await page.locator('.gameBar b').innerText(),'Score '+score)
+    assert.equal(await page.locator('.bank').innerText(),'Bank '+coins+' coins & finish')
   }
   await page.evaluate(()=>{Math.random=window.rand})
   await click('.bank')
-  assert.equal((await data()).best[3],10200)
+  assert.equal((await data()).best[3],14300)
   assert.equal((await data()).coins,40)
   await action('bye');await key('j');await action('repay');await action('scene')
   await click('.pause');await click('.next');await frame();await snap('painting');await click('.skip')
   await page.reload();await page.waitForSelector('#objectives')
   await page.setViewportSize({width:390,height:844})
   await key('o');await action('scores');await snap('records')
-  assert.deepEqual((await data()).scores[3],[10200])
+  assert.deepEqual((await data()).scores[3],[14300])
   assert.equal((await data()).coins,0)
   assert.ok(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).paid,saveKey))
   await action('friends');await action('findFriend');await snap('friend-mobile')

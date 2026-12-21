@@ -9,6 +9,7 @@ import {interfaceFor} from './ui.js'
 import {buildShop,sample} from './interiors.js'
 import {conversation} from './people.js'
 import {createLife,homes,catalog,games} from './progress.js'
+import {atelier,gifts} from './outfits.js'
 import {apartment} from './apartment.js'
 import {scatter} from './finds.js'
 import {director,chapters} from './story.js'
@@ -31,6 +32,7 @@ for(const kind of ['tabby','raccoon','rat']){
   heroes[kind].root.visible=false
 }
 const life=createLife(),data=life.data
+for(const hero of Object.values(heroes))hero.dress(data.outfits[hero.kind])
 const state={kind:data.kind,riding:true,phones:true,paused:false,effects:true,ambience:true,sitting:false,
   angle:-1.04,x:0,z:14,yaw:0,stick:[0,0],gift:'',room:null,street:null,talking:false}
 // Neighbors mumble their lines aloud; closing the chat hushes them.
@@ -42,7 +44,7 @@ const finds=scatter(scene,world,life,({amount,type,x,z},bonus)=>{
   if(state.effects)audio.pickup(type)
 })
 world.items=finds.items
-const story=director({scene,world,party,finds,camera,sky,particles,state,chime})
+const story=director({scene,world,party,finds,camera,sky,particles,state,chime,outfits:data.outfits})
 const velocity=new T.Vector2(),aim=new T.Vector2()
 let near,t=0,then=performance.now(),drag,seatOrigin
 const heartTexture=paint(128,128,c=>{
@@ -168,6 +170,7 @@ function interact(){
   const {kind,id,x,z}=near
   chime()
   if(kind==='talk'){
+    const locked=gifts.filter(item=>!life.owns(item))
     id.met=!!data.friends[id.name]
     life.meet(id.name,state.shop??null)
     task('talk',id.name)
@@ -175,16 +178,19 @@ function interact(){
     speaker=id
     state.angle=Math.atan2(id.root.position.x-state.x,id.root.position.z-state.z)
     keys.clear();state.stick=[0,0];velocity.set(0,0)
-    ui.chat(conversation(id))
+    const lines=conversation(id),praise=life.compliment(id.name,state.phones)
+    if(praise)lines.greeting=praise+' '+lines.greeting
+    ui.chat(lines,locked)
     frameConversation()
     id.met=true
   }else if(kind==='flower')pickFlower()
   else if(kind==='shop'||kind==='residence')enter(near)
   else if(kind==='journal'||kind==='decorate')act(kind==='journal'?'journal':'decor')
   else if(kind==='exit')leave()
-  else if(kind==='roadmap')act('roadmap')
+  else if(kind==='roadmap'||kind==='wardrobe')act(kind)
   else if(kind==='cabinet')act('arcade',games.indexOf(id))
   else if(kind==='browse'){
+    if(id===atelier)return act('wardrobe')
     life.track(['cocoa','pastry','poem','flower','sweet','record','prize'][id],id)
     if(id===5)return act('radio')
     if(id===3)return pickFlower()
@@ -218,7 +224,7 @@ function act(command,value){
     return
   }
   if(state.scenic&&command!=='bell')act('scenic')
-  if(['map','settings','character','radio','journal','stores','decor','shop','confirm','arcade','objectives','friends','memories','scores','roadmap'].includes(command)){
+  if(['map','settings','character','radio','journal','stores','decor','shop','confirm','arcade','objectives','friends','memories','scores','roadmap','wardrobe'].includes(command)){
     keys.clear();state.stick=[0,0];velocity.set(0,0);ui.open(command,value);return
   }
   switch(command){
@@ -226,6 +232,13 @@ function act(command,value){
       if(chapters[value]?.unlocked(data))story.start(value)
       break
     case 'findFriend':findFriend(value);break
+    case 'dress':
+      if((state.atHome||state.shop===atelier)&&life.dress(value.slot,value.id,state.shop)){
+        heroes[state.kind].dress(data.outfits[state.kind])
+        if(value.slot==='phones')state.phones=true
+        chime()
+      }
+      break
     case 'apartment':goHome();break
     case 'visitStore':{
       const id=Number(value)

@@ -2,6 +2,7 @@
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {createLife,saveKey} from './src/progress.js'
+import {atelier,clothing,gifts} from './src/outfits.js'
 
 const memory=new Map()
 const store={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)}
@@ -24,6 +25,38 @@ sample.toggle('fern')
 assert.equal(createLife(store).data.placed.plant,undefined)
 assert.equal(createLife({getItem(){throw Error()}}).saved,false)
 console.log('Checked costs, task uniqueness, pickups and local saves')
+// A pre-Atelier save keeps its furniture, scores and friendships.
+const old=JSON.parse(memory.get(saveKey))
+delete old.clothes;delete old.outfits
+Object.assign(old,{coins:800,cloth:0})
+memory.set(saveKey,JSON.stringify(old))
+const closet=createLife(store)
+assert.ok(closet.saved&&closet.data.owned.includes('fern'))
+assert.ok(!closet.dress('hat','berry',atelier))
+assert.equal(closet.data.coins,800)
+closet.data.cloth=80
+assert.ok(!closet.dress('hat','berry',0)&&!closet.dress('coat','berry',atelier))
+for(const gift of gifts)assert.ok(!closet.dress(gift.slot,gift.id,atelier))
+for(const item of clothing){
+  const {coins,cloth}=closet.data
+  assert.ok(closet.dress(item.slot,item.id,atelier))
+  assert.ok(closet.dress(item.slot,null)&&closet.dress(item.slot,item.id))
+  assert.equal(closet.data.coins,coins-item.coins)
+  assert.equal(closet.data.cloth,cloth-item.cloth)
+}
+closet.meet('Inès');closet.accept('Inès');closet.track('lantern',1);closet.complete('Inès')
+for(const name of ['Fifi','Lou']){
+  closet.meet(name);closet.bond(name,6)
+  assert.ok(!closet.owns(gifts.find(g=>g.name.startsWith(name))))
+  closet.bond(name,1)
+}
+for(let i=0;i<4;i++)closet.finish(i,i===3?1000:1)
+const unlocked=createLife(store)
+const balance=unlocked.data.coins
+for(const gift of gifts)assert.ok(unlocked.dress(gift.slot,gift.id))
+assert.equal(unlocked.data.coins,balance)
+assert.ok(unlocked.compliment('Lou',true)&&!unlocked.compliment('Lou',true))
+console.log('Checked clothing prices, legacy saves, gifts and compliments')
 const server=await createServer({server:{host:'127.0.0.1',port:5193},logLevel:'error'})
 await server.listen()
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
@@ -128,6 +161,45 @@ try{
   await page.reload();await page.waitForFunction(()=>window.debugGame?.state.atHome)
   assert.equal((await data()).level,2)
   assert.equal((await data()).placed.seat,'rose')
+  await click('#journal');await click('[data-action=stores]');await click('[data-value="10"]')
+  await frame();await snap('atelier')
+  assert.equal(await page.evaluate(()=>debugGame.state.shop),atelier)
+  await page.evaluate(()=>Object.assign(debugGame.state,{x:0,z:-1.65}))
+  await frame();await key('e')
+  const before=await data()
+  await click('[data-try=pom]');await click('[data-turn="1"]')
+  assert.deepEqual(await data(),before)
+  await click('[data-try=berry]');await click('[data-wear]')
+  assert.equal((await data()).coins,before.coins-22)
+  assert.equal((await data()).cloth,before.cloth-1)
+  for(const [slot,id] of [['scarf','mint'],['coat','plum'],['glasses','ink'],['bag','post'],['phones','stars']]){
+    await click('[data-slot='+slot+']');await click('[data-try='+id+']');await click('[data-wear]')
+  }
+  await snap('fitting')
+  const dressed=await data()
+  assert.equal(Object.keys(dressed.outfits.tabby).length,6)
+  await click('#close');await key('h');await frame()
+  assert.equal(await page.evaluate(()=>debugGame.state.phones),false)
+  await key('h');await key('c');await click('[data-value=rat]')
+  await click('#furnish');await click('[data-action=apartment]');await frame()
+  await page.setViewportSize({width:360,height:740})
+  await page.evaluate(()=>{
+    const {state,area}=debugGame,a=area.activities.find(a=>a.kind==='wardrobe')
+    Object.assign(state,{x:a.x,z:a.z-.6,yaw:Math.PI})
+    if(!area.valid(state.x,state.z))throw Error('Blocked wardrobe')
+  })
+  await frame();await click('#interact')
+  await click('[data-try=berry]');await snap('wardrobe-mobile')
+  assert.ok(await page.locator('.fitting').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await click('[data-wear]');await click('#close')
+  await page.reload();await page.waitForFunction(()=>window.debugGame?.state.atHome)
+  assert.deepEqual((await data()).outfits,{tabby:dressed.outfits.tabby,rat:{hat:'berry'}})
+  await click('#furnish');await click('[data-action=wardrobe]')
+  await click('[data-try=""]');await click('[data-wear]')
+  assert.deepEqual((await data()).outfits.rat,{})
+  assert.equal((await data()).coins,dressed.coins)
+  assert.equal((await data()).cloth,dressed.cloth)
+  console.log('Verified fitting, purchases, mobile wardrobe and separate outfits')
   assert.ok(await page.evaluate(k=>localStorage.getItem(k)!==null,saveKey))
   assert.deepEqual(errors,[])
   console.log('Verified repayment, shopping, decorating, moving and reloading')

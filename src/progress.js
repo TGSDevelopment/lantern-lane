@@ -1,12 +1,13 @@
 ﻿export const saveKey='lantern-lane.life.v1'
 import {social} from './friends.js'
+import {wardrobe} from './outfits.js'
 export const thankYou=40
 export const homes=[
   {name:'Borrowed studio',w:8,d:7,trim:'#a55167',walls:'#ffc8ab',description:'A snug room on the quay, lent by Inès.'},
   {name:'Harbor loft',w:11,d:9,trim:'#387778',walls:'#ffdeb3',coins:110,wood:4,cloth:3,description:'A reading nook and a little kitchen near the port.'},
   {name:'Star terrace',w:14,d:11,trim:'#715289',walls:'#e4bef0',coins:240,wood:8,cloth:6,description:'A spacious home with a private roof garden and fountain.'}
 ]
-// Every shop sells two pieces. Pieces in the same slot are interchangeable.
+// Each décor shop sells two pieces. Pieces in the same slot are interchangeable.
 export const catalog=[
   ['sketch','Quay at dusk','art','#ec8a83',-1,0],
   ['rose','Rose velvet sofa','seat','#ce617a',0,28,1,2],
@@ -39,7 +40,7 @@ const tracks=[
 ]
 const initial=()=>({
   coins:0,wood:0,cloth:0,paid:false,level:0,owned:[],placed:{},best:games.map(()=>0),
-  friends:{},scores:games.map(()=>[]),
+  friends:{},scores:games.map(()=>[]),clothes:[],outfits:{},
   tasks:tracks.map(()=>({step:0,done:[]})),picked:{},kind:'tabby',intro:true,rounds:0
 })
 export function createLife(storage){
@@ -136,5 +137,5 @@ export function createLife(storage){
     if(!data.paid||!next||!spend(next))return false
     data.level++;save();return true
   }
-  return {data,save,...friends,get saved(){return saved},afford,repay,buy,toggle,move,pickup,event,finish,tasks}
+  return {data,save,...friends,...wardrobe(data,spend,save),get saved(){return saved},afford,repay,buy,toggle,move,pickup,event,finish,tasks}
 }

@@ -1,4 +1,5 @@
 ﻿import * as T from 'three'
+import {dresser} from './clothes.js'
 import {group,box,oval,cyl,rod,curve,mesh,shadow,bake,pi} from './art.js'
 
 const cream='#fff2db',ink='#36253a',pink='#ff91a3',gum='#fb6295',gold='#ffbd56'
@@ -9,9 +10,6 @@ const coats={
   bunny:['#ffe7cd','#b87d75','#d85875'],
   bear:['#c28256','#814743','#6597b4'],
   fox:['#ee8750','#9c4940','#8b73bb']
-}
-function heart(p,x,y,z,r){
-  for(const s of [-1,1])oval(p,cream,x,y,z+s*r*.34,r*.22,r*.83,r*.49).rotation.x=s*.62
 }
 const earGeo=new T.ConeGeometry(1,1,8)
 function face(p,kind,fur,dark){
@@ -47,20 +45,6 @@ function face(p,kind,fur,dark){
     oval(h,dark,i*.139,.153,-.405,.055,.173,.061).rotation.x=-.31
   }
   return h
-}
-function headset(h){
-  const g=group(h)
-  for(const [r,y,c] of [[.062,0,'#ab3f71'],[.055,.038,'#ff8fb4']]){
-    curve(g,c,Array.from({length:17},(_,i)=>[.554*Math.cos(i*pi/16),.535*Math.sin(i*pi/16)+y,.045]),r,32)
-  }
-  for(const s of [-1,1]){
-    oval(g,'#962e62',s*.5,0,.054,.108,.23,.21)
-    oval(g,gum,s*.566,0,.054,.114,.218,.204)
-    oval(g,'#ffa3c4',s*.634,0,.054,.066,.175,.165)
-    oval(g,'#fc79a7',s*.668,0,.054,.044,.139,.13)
-    heart(g,s*.712,0,.054,.096)
-  }
-  return g
 }
 const tire=new T.TorusGeometry(.38,.046,10,40),rim=new T.TorusGeometry(.321,.022,8,40)
 function bicycle(p){
@@ -106,22 +90,22 @@ function bicycle(p){
 export function animal(parent,kind,hero=false){
   const [fur,dark,coat]=coats[kind],root=group(parent),body=group(root),torso=group(body)
   const fat=['rat','raccoon','bear'].includes(kind)
-  const bike=hero?bicycle(root):null
-  oval(torso,coat,0,0,0,fat?.42:.345,.389,fat?.37:.308)
+  const bike=hero===true?bicycle(root):null
+  const chest=oval(hero?body:torso,coat,0,0,0,fat?.42:.345,.389,fat?.37:.308)
   oval(torso,cream,0,.225,.056,.324,.082,.295)
   for(let i=0;i<2;i++)oval(torso,'#ae6840',0,.08-.108*i,fat?.368:.306,.025)
   const h=face(body,kind,fur,dark)
-  bake(h); const phones=hero?headset(h):null
-  if(phones)bake(phones)
-  const arms=[],feet=[],legs=[]
+  bake(h)
+  const arms=[],feet=[],legs=[],sleeves=[]
   for(const s of [-1,1]){
     const arm=group(body,s*.319,.126,0)
-    oval(arm,coat,0,-.145,0,.118,.191,.124)
+    sleeves.push(oval(arm,coat,0,-.145,0,.118,.191,.124))
     oval(arm,cream,0,-.313,0,.095,.102,.098)
     arms.push(arm)
     feet.push(oval(root,cream,0,0,0,.121,.094,.149))
     legs.push(oval(root,fur,0,0,0,.123,.21,.115))
   }
+  const outfit=hero?dresser(h,body,fat,chest,sleeves):null
   const tail=group(body,0,-.157,-.25)
   if(kind==='rat')curve(tail,pink,[[0,0,0],[0,-.08,-.5],[.22,.05,-.85],[.28,.26,-.76]],.036)
   else if(kind==='bunny'||kind==='bear')oval(tail,cream,0,0,-.11,.127)
@@ -134,8 +118,9 @@ export function animal(parent,kind,hero=false){
   const tires=[-.736,.736].map(z=>shadow(root,0,z,.47,.94));const up=new T.Vector3(0,1,0)
   let step=0
   function animate(time,dt,speed,riding=false,wear=false,sitting=false){
+    if(outfit)outfit.phones.visible=wear
     if(bike){
-      bike.bike.visible=riding;phones.visible=wear
+      bike.bike.visible=riding
       for(const w of bike.wheels)w.rotation.x+=speed*dt/.421
       bike.crank.rotation.x=step
     }
@@ -161,7 +146,7 @@ export function animal(parent,kind,hero=false){
   }
   animate(0,0,0)
   // stride is the walk cycle's phase, so footsteps can land in time with it.
-  return {root,animate,kind,stride:()=>step}
+  return {root,animate,kind,dress:outfit?.dress,stride:()=>step}
 }
 
 

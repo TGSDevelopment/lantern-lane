@@ -28,6 +28,10 @@ try{
   assert.equal((await state()).room,'Borrowed studio')
   await click('[data-action=bye]')
   await snap('studio')
+  await visit(2.42,2,Math.PI)
+  await key('e')
+  assert.equal(await page.locator('.fitting h2').innerText(),'My wardrobe')
+  await click('#close')
   await key('b')
   await frame()
   // Leaving home must keep the follow camera clear of the shop awnings.
@@ -137,7 +141,7 @@ try{
   await key('b');await frame()
   assert.equal((await state()).room,null)
   console.log('Checked conversation, coffee, exit, arcade and cabinet')
-  for(const id of [1,2,3,4,5]){
+  for(const id of [1,2,3,4,5,10]){
     const door=await page.evaluate(id=>debugGame.world.activities.find(a=>a.kind==='shop'&&a.id.id===id),id)
     await visit(door.x,door.z)
     await key('e');await frame()
@@ -183,6 +187,11 @@ try{
     await page.goto(pathToFileURL(resolve('Lantern Lane.html')).href)
     await click('.welcome [data-action=bye]')
     await click('#character');await click('[data-value=rat]')
+    await click('#journal');await click('[data-action=stores]');await click('[data-value="10"]')
+    await click('#furnish');await click('[data-slot=phones]');await click('[data-try=kitty]')
+    assert.ok(await page.locator('.model canvas').isVisible())
+    assert.ok(await page.locator('[data-wear]').isDisabled())
+    await click('#close')
     await click('#play')
     await page.waitForSelector('[aria-label="Pause music"]')
     console.log('Offline file opened')

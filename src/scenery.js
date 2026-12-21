@@ -1,6 +1,7 @@
 ﻿import * as T from 'three'
 import {pi,rand,pick,group,mesh,paint,box,cyl,glow,oval,leaf,rod,sign,plane,floor,shadow,pool,curve} from './art.js'
 import {canopy,ivy,crown} from './ornaments.js'
+import {atelier} from './outfits.js'
 const iron='#493651',wood='#8f5050',cream='#ffe1ae',brass='#fbb053',green='#42695b'
 export function cobbles(){
   const tex=paint(1024,1024,(ctx,w,h)=>{
@@ -111,6 +112,7 @@ export const shops=[
  ['Café Rosalie','#ad3549','#ffbfb1'],['Boulangerie','#387371','#ffdcab'],['Les Bouquins','#765078','#ffc2a7'],['Fleuriste','#477465','#ffb7ae'],['Pâtisserie','#c85d72','#ffe1b0'],['Vinyles','#474268','#eaa296']
  ,['Arcade Étoile','#643c85','#ca90c3']
  ,['Maison Lilas','#995574','#ecb7ac'],['Port Lumière','#387778','#fed2b9'],['Ciel de Paris','#715289','#f5b1bc']
+ ,['Atelier','#914467','#f6c5b3']
 ]
 export function facade(parent,x,z,a,id,floors=3,detail=true){
   const [name,color,tint]=shops[id%shops.length],g=group(parent,x,0,z,a),w=8,H=3.76+floors*2.83
@@ -197,7 +199,8 @@ export function facade(parent,x,z,a,id,floors=3,detail=true){
     box(tag,iron,0,.655,-.011,2.788,.084,.073)
     for(const sx of [-1,1])box(tag,iron,sx*.545,.354,0,.046,.576,.051)
     box(tag,color,0,0,0,1.61,.871,.141)
-    for(const s of [-1,1])sign(tag,['CAFÉ','PAIN','LIVRES','FLEURS','GÂTEAUX','MUSIQUE','ARCADE'][id]||'MAISON',0,0,s*.074,1.6,.866,color).rotation.y=s<0?pi:0
+    const label=id===atelier?'ATELIER':['CAFÉ','PAIN','LIVRES','FLEURS','GÂTEAUX','MUSIQUE','ARCADE'][id]||'MAISON'
+    for(const s of [-1,1])sign(tag,label,0,0,s*.074,1.6,.866,color).rotation.y=s<0?pi:0
   }
   if(id===6)for(let i=-9;i<=9;i++){
     oval(g,i%2?'!#fff68c':'!#ff99d6',i*.383,2.398,1.789,.074)
