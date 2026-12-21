@@ -3,7 +3,7 @@ import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 
 const server=await createServer({server:{host:'127.0.0.1',port:5189},logLevel:'error'})
 await server.listen()
@@ -155,6 +155,22 @@ try{
   await visit(16.2,12,Math.PI)
   await snap('wall')
   assert.ok(await page.evaluate(()=>debugGame.camera.near<1))
+  // The roadmap column shows every phase and item from ROADMAP.md.
+  const roadmap=readFileSync('ROADMAP.md','utf8')
+  const phases=roadmap.split(/^## Phase /m).slice(1).map(s=>s.split(/^## /m)[0])
+  const items=phases.flatMap(s=>s.match(/^- \[[ xX]\] /gm)||[])
+  assert.ok(phases.length>0&&items.length>0,'ROADMAP.md has no phases or items')
+  const column=await page.evaluate(()=>debugGame.world.activities.find(a=>a.kind==='roadmap'))
+  await visit(column.x,column.z)
+  assert.match(await page.locator('#interact').innerText(),/roadmap/)
+  await key('e')
+  assert.equal(await page.locator('.roadmap .phase').count(),phases.length)
+  assert.equal(await page.locator('.roadmap .todo li').count(),items.length)
+  assert.equal(await page.locator('.roadmap .todo li.done').count(),items.filter(i=>/x/i.test(i)).length)
+  assert.ok(await page.locator('.roadmap .arrivals li').count()>0)
+  await snap('roadmap')
+  await click('#close')
+  console.log('Checked the roadmap column against ROADMAP.md')
   await page.setViewportSize({width:390,height:844})
   await visit(0,14);await snap('mobile')
   await click('#mini');await snap('mobileMap')

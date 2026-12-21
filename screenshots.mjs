@@ -1,4 +1,4 @@
-// Capture the README screenshots in docs/screenshots/ from the current source.
+﻿// Capture the README screenshots in docs/screenshots/ from the current source.
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {mkdirSync} from 'node:fs'
@@ -16,7 +16,12 @@ const key=k=>page.keyboard.press(k)
 const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
 const settle=async(ms=900)=>{await frame();await page.waitForTimeout(ms)}
 const quiet=()=>page.waitForSelector('#message',{state:'hidden'}).catch(()=>{})
-const snap=async name=>{await page.screenshot({path:out+name+'.jpg',quality:88});console.log('Saved',name)}
+// Pass names to capture only those, for example: npm run screenshots roadmap hero
+const only=process.argv.slice(2)
+const snap=async name=>{
+  if(only.length&&!only.includes(name))return
+  await page.screenshot({path:out+name+'.jpg',quality:88});console.log('Saved',name)
+}
 const visit=async(x,z,yaw)=>{
   await page.evaluate(([x,z,yaw])=>Object.assign(debugGame.state,{x,z},yaw===undefined?{}:{yaw}),[x,z,yaw])
   await frame()
@@ -33,6 +38,12 @@ try{
   await key('p');await quiet();await settle(1200)
   await snap('hero')
   await page.mouse.click(640,300);await frame()
+
+  // The roadmap column, seen from beside it, and its panel.
+  await page.evaluate(()=>Object.assign(debugGame.state,{x:-1.9,z:12.7,yaw:.5,angle:.5+Math.PI}))
+  await settle();await snap('column')
+  await page.evaluate(()=>debugGame.act('roadmap'));await settle(500);await snap('roadmap')
+  await click('#close');await travel(0)
 
   await key('m');await settle(600);await snap('map')
   await click('#close')
