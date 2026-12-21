@@ -296,6 +296,9 @@ window.addEventListener('keydown',e=>{
   }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
+// Phones only allow sound to start inside a tap, so wake audio on any of them,
+// including the joystick and the scenery, not just the music button.
+for(const type of ['pointerup','touchend','click','keydown'])window.addEventListener(type,audio.unlock,true)
 window.addEventListener('blur',()=>{keys.clear();state.stick=[0,0];drag=null})
 let downX=0
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);downX=drag=e.clientX}

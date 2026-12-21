@@ -11,10 +11,23 @@ export const stations=[
     chords:[[48,55,60,64],[55,59,62,67],[45,52,60,64],[53,57,60,65]],
     notes:[72,79,76,79,74,71,67,74,72,76,81,79,77,76,72,69]}
 ]
+// Half a second of silent 8 kHz WAV, made in code so the game stays one file.
+function silence(){
+  const rate=8000,n=rate/2,b=new DataView(new ArrayBuffer(44+n*2))
+  const text=(at,s)=>[...s].forEach((c,i)=>b.setUint8(at+i,c.charCodeAt(0)))
+  text(0,'RIFF');b.setUint32(4,36+n*2,true);text(8,'WAVEfmt ')
+  b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true)
+  b.setUint32(24,rate,true);b.setUint32(28,rate*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true)
+  text(36,'data');b.setUint32(40,n*2,true)
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))
+}
 export function radio(){
-  let ctx,master,bus,noise,next=0,tick=0,timer,index=0,volume=.54,playing=false
+  let ctx,master,bus,noise,next=0,tick=0,timer,index=0,volume=.54,playing=false,keepAlive
   function init(){
     if(!ctx){
+      // iOS plays Web Audio through the ringer, so the silent switch mutes the game.
+      // Ask for media playback instead, so sound follows the media volume.
+      if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch{}
       ctx=new AudioContext()
       master=ctx.createDynamicsCompressor()
       master.connect(ctx.destination)
@@ -22,7 +35,23 @@ export function radio(){
       const data=noise.getChannelData(0)
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
     }
-    if(ctx.state==='suspended')ctx.resume()
+    // Phones start sound suspended, and iOS marks it interrupted after the page
+    // is hidden or a call comes in. Either way it needs a resume from a tap.
+    if(ctx.state!=='running')ctx.resume().catch(()=>{})
+  }
+  // Call from every tap and key press. Older iOS without audioSession only
+  // switches to media playback while an <audio> element plays, so keep a
+  // silent one looping while the page is visible.
+  function unlock(){
+    init()
+    if(navigator.audioSession||document.hidden)return
+    if(!keepAlive){
+      keepAlive=new Audio(silence())
+      keepAlive.loop=true
+      keepAlive.setAttribute('playsinline','')
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)keepAlive.pause()})
+    }
+    if(keepAlive.paused)keepAlive.play().catch(()=>{})
   }
   function tone(n,time,dur,amp,type='sine',out=bus,attack=.012){
     const o=ctx.createOscillator(),g=ctx.createGain()
@@ -94,6 +123,6 @@ export function radio(){
       tone(n+12,start+i*.105,.422,.025,'sine',master)
     }
   }
-  return {play,stop,chime, get playing(){return playing},get index(){return index},
+  return {play,stop,chime,unlock, get state(){return ctx?.state??'none'}, get playing(){return playing},get index(){return index},
     get volume(){return volume},set volume(v){volume=v;if(bus)bus.gain.setTargetAtTime(v,ctx.currentTime,.03)}}
 }
