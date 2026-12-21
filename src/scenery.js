@@ -223,6 +223,29 @@ export function bistro(p,x,z){
     box(a,wood,0,.961,s*.217,.548,.254,.068)
   }
 }
+// A Morris column, the round green poster column of Paris, wrapped in one
+// painted texture. The poster faces +x before the group is rotated.
+const band=new T.CylinderGeometry(1,1,1,40,1,true)
+export function morris(p,x,z,a,poster){
+  const g=group(p,x,0,z,a),trim='#2e4a42'
+  shadow(g,0,0,1.75);pool(g,.9,0,3.4,3)
+  cyl(g,trim,0,.08,0,.63,.16)
+  cyl(g,green,0,.22,0,.57,.13)
+  cyl(g,brass,0,.305,0,.535,.04)
+  cyl(g,green,0,1.27,0,.5,1.9)
+  mesh(g,band,new T.MeshBasicMaterial({map:poster,color:'#f1e4d6'}),0,1.255,0,.512,1.62,.512)
+  cyl(g,brass,0,2.105,0,.535,.04)
+  cyl(g,trim,0,2.2,0,.6,.15)
+  for(let i=0;i<16;i++){
+    const t=i*pi/8
+    oval(g,brass,Math.sin(t)*.585,2.2,Math.cos(t)*.585,.035)
+  }
+  oval(g,green,0,2.27,0,.56,.44,.56)
+  cyl(g,trim,0,2.66,0,.16,.14)
+  oval(g,green,0,2.8,0,.17,.16,.17)
+  cyl(g,brass,0,2.99,0,.025,.18)
+  oval(g,brass,0,3.1,0,.06)
+}
 export function board(p,x,z){
   const g=group(p,x,0,z,-.64)
   for(const s of [-1,1])box(g,wood,s*.427,.59,0,.094,1.18,.144)

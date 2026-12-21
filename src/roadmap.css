@@ -1,0 +1,36 @@
+/* The roadmap panel opened from the Morris column on the quay. */
+dialog.roadmap{width:min(470px,94vw)}
+.roadmap .eyebrow{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:#da6986;margin:0 0 4px}
+.roadmap h3{display:flex;align-items:center;gap:8px}
+.roadmap h3::after{content:'';flex:1;height:2px;border-radius:2px;background:#ecc3a7}
+.roadmap ul{list-style:none;margin:0;padding:0;text-align:left}
+.arrivals li{display:flex;gap:11px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #b15b5926;font-size:.92rem;line-height:1.35}
+.arrivals li:last-child{border-bottom:0}
+.arrivals time{flex-shrink:0;min-width:58px;text-align:center;border-radius:11px;background:#ffd4d4;color:#a04857;font-size:.78rem;padding:3px 7px}
+.phase{border-radius:18px;border:1px solid #ebc6aa;background:#fff8e9;text-align:left;margin:9px 0;padding:12px 15px}
+.phase.next{border:2px solid #da6986;background:#fff3ea;box-shadow:0 5px 16px #da698624}
+.phase.complete{opacity:.82}
+.phase summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.phase summary::-webkit-details-marker{display:none}
+.phase summary:focus{outline:none}
+.phase summary:focus-visible{outline:3px solid #ee7896;outline-offset:5px;border-radius:12px}
+.phase summary::after{content:'›';margin-left:auto;color:#c07a8a;font-size:1.3rem;line-height:1;transition:rotate .15s}
+.phase[open] summary::after{rotate:90deg}
+.phaseNo{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#975065}
+.phaseName{flex-basis:100%;order:3;font:600 1.16rem Fraunces,Georgia,serif}
+.badge{border-radius:10px;background:#da6986;color:#fff5e7;font-size:.72rem;padding:3px 9px}
+.badge.done{background:#7da36f}
+.meter{flex-basis:100%;order:4;display:flex;align-items:center;gap:9px;margin-top:5px}
+.meter progress{flex:1;height:9px;appearance:none;border:0;border-radius:6px;background:#f6d3c4;overflow:hidden}
+.meter progress::-webkit-progress-bar{background:#f6d3c4;border-radius:6px}
+.meter progress::-webkit-progress-value{background:#da6986;border-radius:6px}
+.meter progress::-moz-progress-bar{background:#da6986;border-radius:6px}
+.meter small{color:#975760;font-size:.78rem;white-space:nowrap}
+.phase>p{margin:9px 0 4px;color:#7b4a5c;font-size:.88rem}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:.9rem;line-height:1.35;border-bottom:1px dashed #d9a99133}
+.todo li:last-child{border-bottom:0}
+.todo i{flex-shrink:0;width:20px;height:20px;margin-top:1px;border-radius:50%;border:2px solid #e0a98f;background:#fffaf1;display:grid;place-items:center;font-style:normal;font-size:.72rem;color:#fff5e7}
+.todo li.done i{background:#da6986;border-color:#da6986}
+.todo li.done>span{color:#9a7280}
+.todo b{color:#50354b}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

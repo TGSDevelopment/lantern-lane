@@ -1,6 +1,7 @@
 ﻿import * as T from 'three'
 import {pi,rand,pick,group,box,cyl,glow,oval,leaf,rod,floor,shadow,bake,occluder} from './art.js'
-import {tower,cobbles,tree,flowers,lamp,bench,facade,bistro,board} from './scenery.js'
+import {tower,cobbles,tree,flowers,lamp,bench,facade,bistro,board,morris} from './scenery.js'
+import {posterTexture} from './roadmap.js'
 import {animal} from './actors.js'
 import {human} from './people.js'
 import {eveningLight} from './reflections.js'
@@ -134,6 +135,14 @@ export function buildWorld(scene){
     bistro(land,4.54,z);block(4.54,z,1.11,2.353)
   }
   board(land,3.72,11.57);block(3.72,11.57,.91,.38)
+  // The roadmap column stands on the river side of the quay, its poster turned
+  // toward the spot where you arrive on the Quai des Fleurs.
+  {
+    const root=group(land),x=-4.75,z=11.3,face=Math.atan2(0-x,14-z)
+    morris(root,x,z,face-pi/2,posterTexture());block(x,z,1.15,1.15)
+    obstructions.push(occluder(root,x,z,.62))
+    spot(x+Math.sin(face)*1.05,z+Math.cos(face)*1.05,'Read the roadmap','roadmap',face,2.3)
+  }
   for(const z of [-34,-21,6.21,16,23.61,39])light(3.66,z)
   // String lights hang in shallow arcs across the lanes.
   for(const z of [-20,1.5,26,42]){
@@ -222,7 +231,8 @@ export function buildWorld(scene){
     walkers.push({...a,kind,name,x,z,X,Z,phase,line,wait:0})
   }
   npc('Fifi','bunny',1.94,16,1.94,-6,.32,'I always take the long way home. The bakery smells like butter all the way to the bridge.')
-  npc('Lou','bear',-3.26,-7,-3.26,22,.54,'Ring your bell when you pass a friend. I know that little ding anywhere!')
+  // Lou walks the middle of the promenade, clear of the roadmap column.
+  npc('Lou','bear',-2.3,-7,-2.3,22,.54,'Ring your bell when you pass a friend. I know that little ding anywhere!')
   npc('Roux','fox',-30,-2.87,15,-2.87,.705,'A tiny secret for you. Stand in the middle of a bridge and send up a lantern.')
   npc('Mimi','raccoon',1,-47,1,-10,.6,'I made a wish under the tower. Then I met you. Quick work, little star.')
   npc('Pip','rat',-27,47,-27,-50,.45,'I packed a picnic for two and ate both halves on the way here.')

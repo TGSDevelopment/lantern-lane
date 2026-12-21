@@ -9,6 +9,7 @@ import {pages,goal} from './journal.js'
 import {runArcade} from './arcade.js'
 import {thankYou} from './progress.js'
 import './life.css'
+import {roadmapPage} from './roadmap.js'
 import {meter,favor,objectives} from './quests.js'
 
 const paths={
@@ -186,6 +187,7 @@ export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
       dialog.className=which==='welcome'?'chat welcome':'book'
       body=pages(which,life,state,value)
     }
+    if(which==='roadmap'){dialog.className='book roadmap';body=roadmapPage()}
     if(which==='character')body=`<h2>Choose your explorer</h2><div class="picks">${Object.keys(species).map(k=>`<button data-action="choose" data-value="${k}" class="${state.kind===k?'chosen':''}">${portrait(k)}${species[k]}</button>`).join('')}</div>`
     if(which==='radio')body=`<h2>Paris radio</h2><div class="options">${stations.map((s,i)=>`<button data-action="tune" data-value="${i}" class="${audio.index===i&&audio.playing?'chosen':''}"><i style="background:${s.color}">♫</i><span>${s.name}<small>${s.style}</small></span>${icon(i===audio.index&&audio.playing?'pause':'play')}</button>`).join('')}</div>
     <label>Music volume <input id="volume" type="range" min="0" max="1" step=".01" value="${audio.volume}"></label>

@@ -182,6 +182,7 @@ function interact(){
   else if(kind==='shop'||kind==='residence')enter(near)
   else if(kind==='journal'||kind==='decorate')act(kind==='journal'?'journal':'decor')
   else if(kind==='exit')leave()
+  else if(kind==='roadmap')act('roadmap')
   else if(kind==='cabinet')act('arcade',games.indexOf(id))
   else if(kind==='browse'){
     life.track(['cocoa','pastry','poem','flower','sweet','record','prize'][id],id)
@@ -217,7 +218,7 @@ function act(command,value){
     return
   }
   if(state.scenic&&command!=='bell')act('scenic')
-  if(['map','settings','character','radio','journal','stores','decor','shop','confirm','arcade','objectives','friends','memories','scores'].includes(command)){
+  if(['map','settings','character','radio','journal','stores','decor','shop','confirm','arcade','objectives','friends','memories','scores','roadmap'].includes(command)){
     keys.clear();state.stick=[0,0];velocity.set(0,0);ui.open(command,value);return
   }
   switch(command){
