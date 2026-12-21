@@ -1,0 +1,99 @@
+﻿// Three original generative arrangements. A short lookahead keeps the beat
+// independent of animation frame rate, including on slower graphics hardware.
+export const stations=[
+  {name:'Rose FM',style:'Lo-fi piano',tempo:78,color:'#ef8eae',
+    chords:[[53,57,60,64,67],[52,55,59,62,67],[50,53,57,60,64],[48,52,55,59,62]],
+    notes:[76,74,72,69,67,64,69,72,71,67,64,62,60,64,67,71]},
+  {name:'Café Minuit',style:'Swing & plucked strings',tempo:112,color:'#dfa066',
+    chords:[[50,54,57,61],[47,54,57,62],[52,55,59,62],[45,52,55,61]],
+    notes:[69,74,78,76,74,71,69,66,67,71,74,79,76,73,71,69]},
+  {name:'Cloud Nine',style:'Dream pop',tempo:94,color:'#9788cf',
+    chords:[[48,55,60,64],[55,59,62,67],[45,52,60,64],[53,57,60,65]],
+    notes:[72,79,76,79,74,71,67,74,72,76,81,79,77,76,72,69]}
+]
+export function radio(){
+  let ctx,master,bus,noise,next=0,tick=0,timer,index=0,volume=.54,playing=false
+  function init(){
+    if(!ctx){
+      ctx=new AudioContext()
+      master=ctx.createDynamicsCompressor()
+      master.connect(ctx.destination)
+      noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
+      const data=noise.getChannelData(0)
+      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+    }
+    if(ctx.state==='suspended')ctx.resume()
+  }
+  function tone(n,time,dur,amp,type='sine',out=bus,attack=.012){
+    const o=ctx.createOscillator(),g=ctx.createGain()
+    o.type=type;o.frequency.value=440*2**((n-69)/12)
+    g.gain.setValueAtTime(.0001,time)
+    g.gain.exponentialRampToValueAtTime(amp,time+attack)
+    g.gain.exponentialRampToValueAtTime(.0001,time+dur)
+    o.connect(g).connect(out)
+    o.start(time);o.stop(time+dur+.03)
+    return o
+  }
+  function brush(time,snare){
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain()
+    src.buffer=noise
+    filter.type=snare?'bandpass':'highpass'
+    filter.frequency.value=snare?1800:6200
+    g.gain.setValueAtTime(snare?.107:.042,time)
+    g.gain.exponentialRampToValueAtTime(.0001,time+(snare?.22:.095))
+    src.connect(filter).connect(g).connect(bus)
+    src.start(time,Math.random()*.4,.26)
+  }
+  function schedule(){
+    const s=stations[index],eighth=30/s.tempo
+    if(next<ctx.currentTime)next=ctx.currentTime+.02
+    while(next<ctx.currentTime+.36){
+      const k=tick%8,bar=Math.floor(tick/8),chord=s.chords[bar%4]
+      const time=next+(k%2?[.12,.28,.04][index]*eighth:0)
+      if(k===0||k===(index===1?5:6)){
+        chord.forEach((n,i)=>tone(n,time+.018*i,k?1.65:3.6,.084,index===2?'triangle':'sine',bus,index===2?.137:.018))
+      }
+      if(k===0||k===4||k===7&&index===1){
+        tone(chord[0]-12+(k===4?7:0),time,1.28,.229)
+      }
+      if(k===0||k===5||k===4&&index===2){
+        tone(43,time,.35,.318).frequency.exponentialRampToValueAtTime(42,time+.115)
+      }
+      if(k%2||k===2||k===6)brush(time,k===2||k===6)
+      if([[0,3,4,7],[0,1,3,4,6],[0,2,4,5,7]][index].includes(k)&&!(bar%8===7&&k>3)){
+        const step=(bar%4)*4+Math.floor(k/2)
+        const note=s.notes[(step+(bar%16>=8?2:0))%16]+(bar%8>=4?-12:0)
+        tone(note,time,.93,.12,index===1?'triangle':'sine')
+        tone(note+12,time,.36,.026)
+        tone(note,time+eighth*1.5,.86,.029)
+      }
+      tick++;next+=eighth
+    }
+  }
+  function stop(){
+    clearInterval(timer)
+    if(bus){
+      const b=bus
+      b.gain.setTargetAtTime(0,ctx.currentTime,.036)
+      setTimeout(()=>b.disconnect(),360)
+      bus=null
+    }
+    playing=false
+  }
+  function play(i=index){
+    init();stop();index=i;playing=true
+    bus=ctx.createGain();bus.gain.value=volume;bus.connect(master)
+    tick=0;next=ctx.currentTime+.044
+    schedule();timer=setInterval(schedule,75)
+  }
+  function chime(bell=false){
+    init()
+    const start=ctx.currentTime
+    for(const [i,n] of (bell?[88,88]:[76,79,83]).entries()){
+      tone(n,start+i*.105,.841,.069,'sine',master)
+      tone(n+12,start+i*.105,.422,.025,'sine',master)
+    }
+  }
+  return {play,stop,chime, get playing(){return playing},get index(){return index},
+    get volume(){return volume},set volume(v){volume=v;if(bus)bus.gain.setTargetAtTime(v,ctx.currentTime,.03)}}
+}
