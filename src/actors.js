@@ -160,7 +160,8 @@ export function animal(parent,kind,hero=false){
     for(const t of tires)t.visible=riding;shade.scale.y=riding?2.9:1.5
   }
   animate(0,0,0)
-  return {root,animate}
+  // stride is the walk cycle's phase, so footsteps can land in time with it.
+  return {root,animate,kind,stride:()=>step}
 }
 
 

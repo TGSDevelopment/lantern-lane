@@ -43,7 +43,7 @@ function portrait(kind){
   return `<svg viewBox="0 0 80 76">${ears}<path d="M40 16Q16 15 10 35Q0 68 40 68T70 35Q64 15 40 16Z" fill="${fur}" stroke="${dark}" stroke-width="2.5"/><path fill="#fff4de" d="M40 37Q34 48 14 54Q19 67 40 67T66 54Q46 48 40 37"/>${cat?'<path fill="#686175" d="M36 17h8l-4 15Z"/>':''}${eyes}<ellipse cx="40" cy="49" rx="${rat?5:3.5}" ry="${rat?4:2.6}" fill="${rat?'#ed7d9b':'#503542'}"/></svg>`
 }
 const $=s=>document.getElementById(s)
-export function interfaceFor(world,state,audio,act,getArea,life){
+export function interfaceFor(world,state,audio,act,getArea,life,speak=()=>{}){
   $('hud').innerHTML=`
     <div class="glass location"><div class="weather">${icon('moon')}</div><div><strong id="area"></strong><small>${icon('clock')}<span id="time"></span><b>✦</b> Paris</small></div></div>
     <div id="top"><div class="glass radio"><button id="radio" title="Radio & headphones (R)">${icon('phones')}<span id="station"></span></button><button id="play"></button></div>
@@ -116,6 +116,7 @@ export function interfaceFor(world,state,audio,act,getArea,life){
   }
   function close(){
     cleanup?.();cleanup=null
+    if(state.talking)speak(null)
     dialog.close();current='';state.paused=false;state.talking=false;dialog.className=''
     inventory()
   }
@@ -134,6 +135,7 @@ export function interfaceFor(world,state,audio,act,getArea,life){
         ${state.gift?'<button data-say="thanks">Give a camellia</button>':''}
         <button data-action="bye">See you soon!</button>
       </div>`
+    function say(text){$('line').textContent=text;speak(person,text)}
     function refresh(){
       $('friendship').innerHTML=meter(f)
       $('favor').innerHTML=favor(life,person.name)
@@ -148,10 +150,10 @@ export function interfaceFor(world,state,audio,act,getArea,life){
       }
       const q=life.quest(person.name)
       if(choice==='accept'&&life.accept(person.name)){
-        $('line').textContent='Thank you! '+q.hint+' Come back when you’re ready.'
+        say('Thank you! '+q.hint+' Come back when you’re ready.')
       }
       if(choice==='complete'&&life.complete(person.name)){
-        $('line').textContent=q.thanks+'  +'+q.coins+' coins'
+        say(q.thanks+'  +'+q.coins+' coins')
         if(person.name==='Inès'&&f.completed===1){
           $('line').insertAdjacentHTML('afterend','<button class="pieceBtn" data-action="scene" data-value="light">▶ Watch One last light</button>')
         }
@@ -162,13 +164,14 @@ export function interfaceFor(world,state,audio,act,getArea,life){
     for(const button of dialog.querySelectorAll('[data-say]')){
       button.onclick=()=>{
         const reply=button.dataset.say
-        $('line').textContent=person[reply]
+        say(person[reply])
         if(reply==='answer')life.listen(person.name)
         if(reply==='thanks'){act('give');button.remove()}
         refresh()
       }
     }
     dialog.showModal()
+    speak(person,person.greeting)
   }
   function open(which,value){
     if(which===current)return close()
@@ -191,6 +194,7 @@ export function interfaceFor(world,state,audio,act,getArea,life){
     if(which==='settings')body=`<h2>Lantern Lane</h2><p>A little piece of Paris, just for you.</p>
       <div class="guide"><span>Move</span><b>WASD · Arrows</b><span>Look around</span><b>Drag · Q and F</b><span>Interact</span><b>E</b><span>Journal · Objectives</span><b>J · O</b><span>Bike · Bell</span><b>B · Space</b><span>Character · Map</span><b>C · M</b><span>Radio · Headphones</span><b>R · H</b></div>
       <button class="check" data-action="effects">Sound effects<i>${state.effects?icon('tick'):''}</i></button>
+      <button class="check" data-action="ambience">Nature sounds: wind, birds and river<i>${state.ambience?icon('tick'):''}</i></button>
       <button class="check" data-action="scenic">Hide controls for a scenic view <kbd>P</kbd></button>
       <button class="primary" data-action="home">Return to the quay</button>`
     if(which==='map')body+='<div class="quick"><button class="primary" data-action="apartment">Go home</button><button class="primary" data-action="stores">Shops</button></div>'
@@ -210,7 +214,7 @@ export function interfaceFor(world,state,audio,act,getArea,life){
     const btn=e.target.closest('[data-action]')
     if(!btn)return
     const {action,value}=btn.dataset
-    if(['phones','effects','tune'].includes(action)){
+    if(['phones','effects','ambience','tune'].includes(action)){
       const panel=current
       act(action,value);current='';open(panel)
     }else{close();if(action!=='bye')act(action,value)}

@@ -219,7 +219,7 @@ export function buildWorld(scene){
   function npc(name,kind,x,z,X,Z,phase,line){
     const a=typeof kind==='number'?human(scene,kind):animal(scene,kind)
     if(!a.human)a.root.scale.setScalar(.84)
-    walkers.push({...a,name,x,z,X,Z,phase,line,wait:0})
+    walkers.push({...a,kind,name,x,z,X,Z,phase,line,wait:0})
   }
   npc('Fifi','bunny',1.94,16,1.94,-6,.32,'I always take the long way home. The bakery smells like butter all the way to the bridge.')
   npc('Lou','bear',-3.26,-7,-3.26,22,.54,'Ring your bell when you pass a friend. I know that little ding anywhere!')

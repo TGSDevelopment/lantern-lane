@@ -4,6 +4,7 @@ import {buildWorld,places} from './world.js'
 import {group,oval,cyl,paint,pi} from './art.js'
 import {animal} from './actors.js'
 import {radio} from './audio.js'
+import {soundscape} from './sounds.js'
 import {interfaceFor} from './ui.js'
 import {buildShop,sample} from './interiors.js'
 import {conversation} from './people.js'
@@ -24,15 +25,17 @@ const sky=atmosphere(scene),world=buildWorld(scene),particles=magic(scene)
 const rooms=new Map()
 let area=world,speaker=null
 const party=group(scene)
-const audio=radio(),keys=new Set(),heroes={}
+const audio=radio(),sounds=soundscape(audio),keys=new Set(),heroes={}
 for(const kind of ['tabby','raccoon','rat']){
   heroes[kind]=animal(party,kind,true)
   heroes[kind].root.visible=false
 }
 const life=createLife(),data=life.data
-const state={kind:data.kind,riding:true,phones:true,paused:false,effects:true,sitting:false,
+const state={kind:data.kind,riding:true,phones:true,paused:false,effects:true,ambience:true,sitting:false,
   angle:-1.04,x:0,z:14,yaw:0,stick:[0,0],gift:'',room:null,street:null,talking:false}
-const ui=interfaceFor(world,state,audio,act,()=>area,life)
+// Neighbors mumble their lines aloud; closing the chat hushes them.
+const speak=(person,text)=>{if(person&&state.effects)sounds.babble(text,person.voice);else sounds.hush()}
+const ui=interfaceFor(world,state,audio,act,()=>area,life,speak)
 const finds=scatter(scene,world,life,({amount,type,x,z},bonus)=>{
   ui.earned('+'+amount+' '+type,bonus)
   particles.burst(t,x,z,.65)
@@ -259,9 +262,9 @@ function act(command,value){
       if(state.gift&&speaker){state.gift='';greet(speaker);chime();life.bond(speaker.name,2);task('gift',speaker.name)}
       break
     case 'bike':
-      if(state.room)leave()
-      else{stand();state.riding=!state.riding}
-      chime();break
+      if(state.room){leave();chime()}
+      else{stand();state.riding=!state.riding;sounds.clank(state.riding)}
+      break
     case 'choose':
       heroes[state.kind].root.visible=false;state.kind=data.kind=value;life.save();chime();break
     case 'travel':case 'home':{
@@ -272,6 +275,7 @@ function act(command,value){
       velocity.set(0,0);ui.message(name,1850);chime();break
     }
     case 'effects':state.effects=!state.effects;chime();break
+    case 'ambience':state.ambience=!state.ambience;break
     case 'phones':
       state.phones=!state.phones
       if(!state.phones)audio.stop()
@@ -449,6 +453,9 @@ function frame(now){
       ui.open('welcome')
     }
   }
+  sounds.update(dt,{active:!state.paused&&!state.cinematic,speed:velocity.length(),riding:state.riding,
+    sitting:state.sitting,input:aim.lengthSq()>0,room:state.room,x:state.x,z:state.z,
+    stride:heroes[state.kind].stride(),effects:state.effects,ambience:state.ambience})
   requestAnimationFrame(frame)
 }
 goHome()

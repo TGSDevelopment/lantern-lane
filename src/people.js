@@ -1,4 +1,5 @@
 ﻿import {group,oval,cyl,box,curve,shadow,bake} from './art.js'
+import {voiceFor} from './sounds.js'
 
 const looks=[
   ['#f2b18d','#5b3442','#387c78','#de4f65'],
@@ -53,7 +54,7 @@ export function human(parent,index){
       arm.rotation.z=s*.103
     }
   }
-  return {root,animate,human:true}
+  return {root,animate,human:true,kind:index}
 }
 
 // Each neighbor has a follow-up question of their own.
@@ -83,10 +84,11 @@ const tips=[
   'Café Rosalie is right by the bike lane. I always order something warm at the counter.'
 ]
 export function conversation(n){
+  const voice=voiceFor(n.name,n.kind)
   const [question,answer]=n.story||stories[n.name]
   const hint=tips[Array.from(n.name).reduce((sum,c)=>sum+c.charCodeAt(0),0)%tips.length]
   return {
-    name:n.name,
+    name:n.name,voice,
     greeting:(n.met?'Hello again! ':'')+n.line,
     question,answer,hint,
     thanks:n.human?'A camellia! I’ll put it by my window so I can see it first thing tomorrow.':'For me? A camellia! I’ll keep it in my favorite book.'
