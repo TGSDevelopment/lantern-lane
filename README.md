@@ -6,9 +6,11 @@ A small, freely explorable Paris at twilight. Build a new life on the quay, one 
 
 Ride a bike along the Seine, chat with neighbors, pick up coins and materials, play arcade cabinets and turn a borrowed studio into a home. There are no timers or fail states. It runs entirely in the browser from one HTML file.
 
+**[▶ Play Lantern Lane in your browser](https://tgsdevelopment.github.io/lantern-lane/)**
+
 ## Play
 
-Open **Lantern Lane.html** in a WebGL 2 capable browser like Chrome or Edge with hardware acceleration enabled. You can copy that single file to another computer. It includes the models, music, game code, and fonts. The first load may take a few seconds.
+Play online at **https://tgsdevelopment.github.io/lantern-lane/**, or open **Lantern Lane.html** in a WebGL 2 capable browser like Chrome or Edge with hardware acceleration enabled. You can copy that single file to another computer. It includes the models, music, game code, and fonts. The first load may take a few seconds.
 
 You start in a studio lent to you by your friend Inès. Press **B** to head outside. Walk or ride through spinning coins, wood bundles and pink cloth parcels. Each gold coin is worth three, and each bundle gives one material. Pickups return after 90 seconds. Tap the pink play button for music while you explore.
 
@@ -120,6 +122,7 @@ The game uses JavaScript modules, Three.js, Web Audio, and a small HTML and CSS 
 - Run `npm run dev` for the local development server.
 - Run `npm run build` to refresh both the web build in `dist/` and the standalone **Lantern Lane.html** file.
 - Run `npx playwright install chromium` if needed, then `npm test` for the browser smoke test. It checks the standalone file when present. Set the environment variable `SHOTS` to 1 to save screenshots in `checks/`.
+- Every push to `main` builds the game with `npm run build:pages` and deploys it to GitHub Pages through `.github/workflows/pages.yml`. That build uses relative asset paths so it works under the `/lantern-lane/` subpath. You can also start it by hand from the Actions tab.
 - Run `npm run screenshots` to recapture the README images in `docs/screenshots/` from the current source.
 
 Animal models live in `src/actors.js`, human models and conversations in `src/people.js`, and the shop layouts, residents and arcade cabinets in `src/interiors.js`. The town layout lives in `src/world.js`, the scenery and sky in `src/scenery.js` and `src/sky.js`, and the arrangements in `src/audio.js`. The offline build includes the licenses for Three.js, Nunito and Fraunces.
