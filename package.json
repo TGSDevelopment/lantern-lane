@@ -6,7 +6,8 @@
     "test": "node test.mjs",
     "dev": "vite",
     "build": "vite build && node offline.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "screenshots": "node screenshots.mjs"
   },
   "keywords": [],
   "author": "",
