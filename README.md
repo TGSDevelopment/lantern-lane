@@ -1,4 +1,4 @@
-﻿# Lantern Lane
+# Lantern Lane
 
 A small, freely explorable Paris at twilight. Build a new life on the quay, one outing at a time.
 
@@ -116,6 +116,21 @@ Choose **Arcade** on the map and go through the violet storefront. Approach a ca
   </tr>
 </table>
 
+### What’s next
+
+A Morris column stands on the Quai des Fleurs, a few steps from where you start. Walk up and press **E** to see what just arrived and what is coming next. Its poster always shows the next phase and how much of it is ready. The column reads [ROADMAP.md](ROADMAP.md), so it updates as the game grows.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/column.jpg" alt="The green Morris column on the Quai des Fleurs, its poster reading Bientôt, Lantern Lane, coming next: Style and spending"></td>
+    <td width="50%"><img src="docs/screenshots/roadmap.jpg" alt="The roadmap panel listing what just arrived, and Phase 1, Style and spending, marked Up next"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The roadmap column on the quay</sub></td>
+    <td align="center"><sub>Just arrived and coming up</sub></td>
+  </tr>
+</table>
+
 ### Saves
 
 Your browser automatically saves your wallet, task progress, payment, home, décor, high scores and character. Each visit starts back at your current home. Use the same browser profile and file path or web address to keep playing. Moving the HTML file, switching browsers, private browsing or clearing site data can separate or erase the save. Copying the game file alone does not transfer the save. There is no online account or cloud synchronization.
@@ -129,7 +144,8 @@ The game uses JavaScript modules, Three.js, Web Audio, and a small HTML and CSS 
 - Run `npm run build` to refresh both the web build in `dist/` and the standalone **Lantern Lane.html** file.
 - Run `npx playwright install chromium` if needed, then `npm test` for the browser smoke test. It checks the standalone file when present. Set the environment variable `SHOTS` to 1 to save screenshots in `checks/`.
 - Every push to `main` builds the game with `npm run build:pages` and deploys it to GitHub Pages through `.github/workflows/pages.yml`. That build uses relative asset paths so it works under the `/lantern-lane/` subpath. You can also start it by hand from the Actions tab.
-- Run `npm run screenshots` to recapture the README images in `docs/screenshots/` from the current source.
+- Run `npm run screenshots` to recapture the README images in `docs/screenshots/` from the current source. Add names, such as `npm run screenshots column roadmap`, to capture only those.
+- [ROADMAP.md](ROADMAP.md) is the project checklist and feeds the in-game column. [AGENTS.md](AGENTS.md) explains how to keep it up to date, along with the project's conventions.
 
 Animal models live in `src/actors.js`, human models and conversations in `src/people.js`, and the shop layouts, residents and arcade cabinets in `src/interiors.js`. The town layout lives in `src/world.js`, the scenery and sky in `src/scenery.js` and `src/sky.js`, and the arrangements in `src/audio.js`. The offline build includes the licenses for Three.js, Nunito and Fraunces.
 
