@@ -123,6 +123,41 @@ export function radio(){
       tone(n+12,start+i*.105,.422,.025,'sine',master)
     }
   }
-  return {play,stop,chime,unlock, get state(){return ctx?.state??'none'}, get playing(){return playing},get index(){return index},
+  // Filtered noise for knocks and fabric, with its own swell and filter sweep.
+  function rustle(time,dur,amp,from,to,q,attack=.006){
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain()
+    src.buffer=noise
+    filter.type='bandpass';filter.Q.value=q
+    filter.frequency.setValueAtTime(from,time)
+    filter.frequency.exponentialRampToValueAtTime(to,time+dur)
+    g.gain.setValueAtTime(.0001,time)
+    g.gain.exponentialRampToValueAtTime(amp,time+attack)
+    g.gain.exponentialRampToValueAtTime(.0001,time+dur)
+    src.connect(filter).connect(g).connect(master)
+    src.start(time,Math.random()*.5,dur+.05)
+  }
+  // Each pickup has its own voice: a bright coin ding, a hollow wood knock and
+  // a soft fabric fwump. A few cents of random detune keeps runs of pickups lively
+  // without drifting out of key with the radio.
+  function pickup(type){
+    init()
+    const time=ctx.currentTime+.005,shift=(Math.random()-.5)*.3
+    if(type==='coins'){
+      tone(83+shift,time,.16,.085,'triangle',master,.004)
+      tone(88+shift,time+.075,.5,.1,'sine',master,.004)
+      tone(100+shift,time+.075,.28,.022,'sine',master,.004)
+    }else if(type==='wood'){
+      for(const [i,n] of [60,67].entries()){
+        tone(n+shift,time+i*.085,.17,.16,'triangle',master,.002)
+        tone(n+shift+19,time+i*.085,.06,.04,'sine',master,.001)
+        rustle(time+i*.085,.05,.09,1400,900,3,.001)
+      }
+    }else{
+      rustle(time,.34,.22,500,2600,.9,.09)
+      tone(72+shift,time+.05,.55,.063,'sine',master,.06)
+      tone(79+shift,time+.12,.5,.04,'sine',master,.06)
+    }
+  }
+  return {play,stop,chime,pickup,unlock, get state(){return ctx?.state??'none'}, get playing(){return playing},get index(){return index},
     get volume(){return volume},set volume(v){volume=v;if(bus)bus.gain.setTargetAtTime(v,ctx.currentTime,.03)}}
 }

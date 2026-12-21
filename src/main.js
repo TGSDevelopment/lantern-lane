@@ -35,7 +35,8 @@ const state={kind:data.kind,riding:true,phones:true,paused:false,effects:true,si
 const ui=interfaceFor(world,state,audio,act,()=>area,life)
 const finds=scatter(scene,world,life,({amount,type,x,z},bonus)=>{
   ui.earned('+'+amount+' '+type,bonus)
-  particles.burst(t,x,z,.65);chime()
+  particles.burst(t,x,z,.65)
+  if(state.effects)audio.pickup(type)
 })
 world.items=finds.items
 const story=director({scene,world,party,finds,camera,sky,particles,state,chime})
