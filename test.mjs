@@ -30,9 +30,16 @@ try{
   await snap('studio')
   await key('b')
   await frame()
-  await page.keyboard.down('d')
+  // Leaving home must keep the follow camera clear of the shop awnings.
+  assert.ok(await page.evaluate(()=>{
+    const {state,camera}=debugGame
+    return debugGame.world.valid(state.x,state.z)&&7-camera.position.x>2.2
+  }))
+  // Ride straight down the quay through the first trail of pickups.
+  await page.evaluate(()=>{debugGame.state.yaw=0})
+  await page.keyboard.down('w')
   await page.waitForFunction(()=>debugGame.life.data.cloth>=1)
-  await page.keyboard.up('d')
+  await page.keyboard.up('w')
   assert.ok(await page.evaluate(()=>debugGame.life.data.wood>=1&&debugGame.life.data.coins>=3))
   await key('m');await click('[data-action=travel][data-value="0"]')
   await frame()

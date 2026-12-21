@@ -35,7 +35,8 @@ export function scatter(scene,world,life,collect){
     if(!world.valid(x,z,.66)||Math.hypot(x,z-14)<1.1||items.some(b=>Math.hypot(x-b.x,z-b.z)<2.34))return
     items.push({id:type+'-'+x.toFixed(2)+'-'+z.toFixed(2),x,z,type,amount:type==='coins'?3:1})
   }
-  for(const [x,z,type] of [[4.22,-8,0],[1.4,-8,1],[-1.4,-8,2],[0,-5,0]])add(x,z,types[type])
+  // A first trail runs down the quay ahead of the studio doorstep, in view as you leave home.
+  for(const [x,z,type] of [[4.2,-10.6,0],[4.2,-13.2,1],[4.2,-15.8,2],[0,-5,0]])add(x,z,types[type])
   const pattern=[0,1,0,0,2,0,2,1]
   for(const z of [-41,-5,32])for(let i=0;i<28;i++)add(-52+i*3.7,z,types[pattern[(i+2)%8]])
   for(const x of [0,-26,16,41,-51])for(let i=0;i<29;i++)add(x,-57+i*3.74,types[pattern[i%8]])
