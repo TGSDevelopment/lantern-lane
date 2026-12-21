@@ -158,6 +158,8 @@ export function radio(){
       tone(79+shift,time+.12,.5,.04,'sine',master,.06)
     }
   }
-  return {play,stop,chime,pickup,unlock, get state(){return ctx?.state??'none'}, get playing(){return playing},get index(){return index},
+  // Shared with the soundscape once a tap has started audio.
+  function context(){return ctx?{ctx,master,noise}:null}
+  return {play,stop,chime,pickup,unlock,context, get state(){return ctx?.state??'none'}, get playing(){return playing},get index(){return index},
     get volume(){return volume},set volume(v){volume=v;if(bus)bus.gain.setTargetAtTime(v,ctx.currentTime,.03)}}
 }
