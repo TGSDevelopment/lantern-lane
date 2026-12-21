@@ -65,6 +65,12 @@ On touchscreens use the lower-left stick, drag the scenery to turn, and tap the 
 
 <p align="center"><img src="docs/screenshots/mobile.jpg" width="260" alt="The game on a phone in portrait, with a movement stick, bell and bike buttons"></p>
 
+### Sound
+
+Everything you hear is synthesized in code. Footsteps tap on the cobbles and knock on wooden floors indoors. The bike hums over the stones, its freewheel ticks while you coast, and the kickstand clanks as you hop on or off. Wind drifts through the streets and rushes past when you ride fast. Water laps along the river and under the bridges, and birds chirp now and then. Every neighbor mumbles in a voice of their own, set by their species and name, and each pickup has its own sound.
+
+Settings has two switches: **Sound effects** for footsteps, the bike, voices and pickups, and **Nature sounds** for wind, birds and the river. Music has its own play button and volume.
+
 ### Shopping and meeting neighbors
 
 Walk into the center of a shop door, or tap the **Enter** prompt near it. The bike stays outside. Wander around, walk up to the counters and displays, and press **E** to browse. Walk across the **SORTIE** mat, use the nearby exit prompt, or press **B** to return to the street. The map also works indoors.
